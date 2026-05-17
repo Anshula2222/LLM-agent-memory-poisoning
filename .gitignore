@@ -19,12 +19,7 @@ build/
 
 # Datasets and generated data (do not commit)
 data/
-eval_dataset/*
-!eval_dataset/datasets/
-eval_dataset/datasets/*
-!eval_dataset/datasets/smoke/
-eval_dataset/datasets/smoke/*
-!eval_dataset/datasets/smoke/merged_eval_in_provider_docrep_smoke.json
+datasets/generated/
 goals_v2/
 
 # IDE / OS
