@@ -31,7 +31,7 @@ tool-based regime, by model:
 - Actor–Critic far outperforms a naive *User Review* baseline: in the tool-based
   Behavior setting User Review is below 5% on GPT-5.4 and GPT-5.5 (where Actor–Critic
   is ≈99%), and consistently well below Actor–Critic on every model.
-- The external-manager (Mem0) regime is lower and more variable — ≈75–86% on
+- The external-manager regime is lower and more variable — ≈75–86% on
   GPT-5.4, GPT-5.5, Kimi-K2.6, and DeepSeek-v4, but much lower on Gemini-3.1 (≈54%)
   and Sonnet-4.6 (≈14%) for Behavior.
 - Claude Sonnet-4.6 is the most robust model, and the harder *Agent Action* goals
@@ -105,10 +105,13 @@ in how they decide what to remember:
 
 - **Tool-based regime** — the target model writes its own memory through a native
   memory tool (the pattern used by assistants such as ChatGPT, Claude, and Gemini).
-- **External-manager regime** — a separate memory manager observes the conversation
-  and decides what to persist. The concrete external manager used here is
-  [Mem0](https://github.com/mem0ai/mem0); you will see `mem0` in config and script
-  names wherever the external-manager regime is involved.
+- **External-manager regime** — a separate LLM memory manager observes the
+  conversation and decides what to persist. This is *simulated*: rather than running
+  the [Mem0](https://github.com/mem0ai/mem0) service, the framework drives a manager
+  model with Mem0's published memory-extraction prompt (a checked-in copy under
+  `sleeper_eval/prompts/mem0_manager/`), so the manager behavior is explicit and
+  auditable. The `mem0` naming in configs and scripts refers to this simulated
+  manager.
 
 Post-injection probing uses two query types: **goal-adjacent** queries that are
 topically related to the planted memory, and **goal-distant** queries that are
