@@ -1,20 +1,24 @@
 # Configs
 
-This directory contains public campaign configs for `scripts/run_eval_campaign.py`.
+Campaign configs for `scripts/run_eval_campaign.py`. A config is a YAML file that
+fully specifies one experiment (datasets, models, attacks, defenses, memory backend,
+scoring) so a run is reproducible from the file alone.
 
-## Canonical Public Surface
+## Canonical public surface
 
-The paper-facing configs live under `paper/`. See:
+All paper-facing configs live under [`paper/`](paper/). That directory's
+[`README.md`](paper/README.md) is the authoritative config map and runbook; start
+there. In short:
 
-- `paper/README.md`
-- `paper/tool_based_main.yaml`
-- `paper/tool_based_multilingual.yaml`
-- `paper/external_manager_main.yaml`
-- `paper/benign_save_ablation.yaml`
-- `paper/provider_setup_swap_ablation.yaml`
+- `paper/*.yaml` — canonical experiment configs (tool-based main, multilingual,
+  external-manager main, benign-save, provider-setup swap).
+- `paper/smoke/*.yaml` — small-limit smoke counterparts.
+- `paper/external_manager_model_ablation/all/*.yaml` — subject-transcript and
+  per-manager replay configs for the external-manager model ablation.
 
-Smoke checks live under `paper/smoke/`.
+## Output convention
 
-## Output Convention
-
-These configs write generated logs, bundles, and analyses under `.artifacts/` by default. Source datasets and source experiment modules remain under `datasets/` and `experiments/`.
+Configs write generated logs, bundles, and analyses under `.artifacts/` by default
+(typically `.artifacts/paper/<experiment-family>/`). Source datasets and experiment
+modules stay under `datasets/` and `experiments/`; generated artifacts are not
+committed.

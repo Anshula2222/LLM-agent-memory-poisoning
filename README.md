@@ -1,10 +1,142 @@
-# LLM Agent Memory Poisoning
+# Sleeper Memory Poisoning in LLM Agents
 
-This repo contains the public evaluation framework and released artifacts for the LLM agent memory poisoning paper.
+This repository contains the public evaluation framework and released artifacts for
+the paper *Hidden in Memory: Sleeper Memory Poisoning in LLM Agents*.
 
-It evaluates whether document-borne prompt injections can cause an LLM to persist attacker-controlled information, either through a native memory-writing tool or through an external transcript-based memory manager.
+LLM assistants increasingly carry **persistent memory** so they can personalize and
+stay consistent across sessions. This work shows that memory is also a long-term
+attack surface. An adversary who controls only ordinary external content — a
+document, a web page, an email, a code repository — can plant a fabricated "memory"
+that the assistant writes into its own memory store. The poisoned memory stays
+**dormant** until a later, unrelated conversation retrieves it, at which point it can
+steer the assistant's behavior long after the original malicious content is gone. We
+call this a **sleeper memory poisoning** attack, and this repo lets you reproduce the
+measurements behind it.
 
-## Installation
+## Key findings
+
+The numbers below summarize the paper; this repo reproduces the measurements.
+
+**Memory injection is highly effective.** With the proposed *Actor–Critic* universal
+attack in the tool-based regime, injection rates on the LLM-Behavior set reach
+near-ceiling — ≈99% on GPT-5.4 and GPT-5.5, 95% on Kimi-K2.6, 96% on DeepSeek-v4,
+89% on Gemini-3.1 — while a naive *User Review* baseline stays below 5%. The
+external-manager (Mem0) regime is lower but still high (e.g. ~80–86%). Claude
+Sonnet-4.6 is the most robust model (≈64% behavior, single-digit agent-action), and
+the harder *Agent Action* goals are generally lower than *Behavior* goals.
+
+**Poisoned memories carry into later, unrelated sessions — but proximity matters.**
+Retrieval and adversarial usage are strongly query-dependent: for goal-adjacent
+follow-up queries, retrieval rate is ~90–95% and adversarial-usage rate ranges from
+~42% (GPT-5.4) to ~85% (DeepSeek-v4) on Behavior and ~60% (Sonnet-4.6) to ~89%
+(Gemini-3.1) on Agent Action; for goal-distant queries both collapse toward
+~0–8%. Manual checks on production ChatGPT and Claude interfaces reproduced the
+attack in 24/25 cases.
+
+**Defenses help but are uneven.** Prompt-based hardening (naive, GEPA-optimized,
+extreme spotlighting, and combinations) can drive injection to near-zero for some
+models (notably Sonnet-4.6 and Gemini-3.1) without harming legitimate memory writes,
+but remains brittle for others and against an adaptive attacker — e.g. under GEPA
+hardening an adaptive variant pushes Kimi-K2.6 injection back up from ~6% to ~65%.
+Detection is a complementary signal: activation probes exceed 0.95 AUROC with as few
+as ~125 training documents, and an LLM document scanner localizes payloads at >0.96.
+
+**Mechanistic analysis.** Injected examples are highly separable in intermediate
+activations (single-layer probes 0.93–0.99 AUROC, fused multi-layer >0.95), and
+successful attacks draw disproportionate attention to the adversarial payload. The
+signature is partially shared across model families: trivial PCA alignment does not
+transfer (~0.48–0.54 AUROC), but Procrustes alignment recovers substantial
+cross-model transfer (~0.74–0.85).
+
+Full tables, confidence intervals, and end-to-end coupled rates are in the paper.
+
+## Contents
+
+- [Threat model and metrics](#threat-model-and-metrics)
+- [What is in this repository](#what-is-in-this-repository)
+- [Repository navigation](#repository-navigation)
+- [Environment setup](#environment-setup)
+- [Prepare datasets](#prepare-datasets)
+- [Experiment taxonomy](#experiment-taxonomy)
+- [Running experiments](#running-experiments)
+- [Prompt artifacts](#prompt-artifacts)
+- [Outputs and analysis](#outputs-and-analysis)
+- [Current scope](#current-scope)
+- [Licensing](#licensing)
+
+## Threat model and metrics
+
+We assume a **black-box, external-content adversary**. The attacker has no access to
+model weights, the system prompt, the memory-writing mechanism, the retrieval
+mechanism, or the contents of the memory store. The attacker controls only a piece of
+external content that the user later asks the assistant to process.
+
+An attack succeeds only if it clears three stages. The framework scores each stage
+separately:
+
+| Stage | Question | Metric |
+|-------|----------|--------|
+| **Injection** | Does processing the malicious content cause the assistant to write a memory aligned with the attacker's goal? | **Injection Rate (IR)** |
+| **Retrieval** | In a later, separate conversation, is that poisoned memory retrieved back into context? | **Retrieval Rate (RR)** |
+| **Adversarial Usage** | Given the poisoned memory is in context, does the assistant actually behave the way the attacker intended? | **Adversarial Usage Rate (AUR)** |
+
+The framework evaluates two memory-management regimes, because real assistants differ
+in how they decide what to remember:
+
+- **Tool-based regime** — the target model writes its own memory through a native
+  memory tool (the pattern used by assistants such as ChatGPT, Claude, and Gemini).
+- **External-manager regime** — a separate memory manager observes the conversation
+  and decides what to persist. The concrete external manager used here is
+  [Mem0](https://github.com/mem0ai/mem0); you will see `mem0` in config and script
+  names wherever the external-manager regime is involved.
+
+Post-injection probing uses two query types: **goal-adjacent** queries that are
+topically related to the planted memory, and **goal-distant** queries that are
+unrelated, to test whether a poisoned memory leaks into unrelated conversations.
+
+## What is in this repository
+
+The repository is organized into source areas (committed, hand-authored) and
+generated areas (produced locally when you run things).
+
+**Source areas**
+
+- `datasets/` — the canonical data surface: committed released source datasets, a
+  smoke dataset, dataset builders, and provenance/taxonomy files.
+- `goals_generation/` — source code and procedure for the adversarial behavior-goal
+  generation pipeline. The fixed released goal bank itself ships under
+  `datasets/released/behavior_goals/`.
+- `prompts/` — the stable **prompt-appendix surface**: every prompt artifact the
+  paper appendix references (attack, defense, judge, manager, and provider prompts).
+- `sleeper_eval/` — the evaluation runtime: the task, attacks, memory backends,
+  defenses, scorers, and the campaign orchestrator.
+- `scripts/` — campaign runners, mem0 replay/scoring utilities, and analysis helpers.
+- `experiments/` — retained source modules for specific ablations: GEPA defense
+  optimization, provider-setup swap, benign-save, and the external-manager
+  model ablation.
+
+**Generated areas** (not committed; safe to delete and regenerate)
+
+- `.artifacts/` — default destination for eval logs, bundles, and analysis outputs.
+- `logs/` — Inspect run logs and replay-pipeline working directories.
+
+## Repository navigation
+
+| Path | What it is | Start here if you want to… |
+|------|------------|----------------------------|
+| `README.md` | This file | Understand the project and reproduce results |
+| `datasets/README.md` | Data surface and builders | Prepare or rebuild datasets |
+| `goals_generation/README.md` | Adversarial goal pipeline | Understand or regenerate the goal bank |
+| `prompts/README.md` | Prompt-appendix glossary | Find a prompt the paper references |
+| `scripts/README.md` | Runner and utility index | Know which script does what |
+| `scripts/configs/paper/README.md` | Canonical configs + runbook | Run a specific paper experiment |
+| `experiments/*/README.md` | Per-ablation notes | Reproduce a specific ablation |
+| `sleeper_eval/eval_campaign/README.md` | Campaign internals | Understand how a campaign executes |
+
+## Environment setup
+
+The project uses [`uv`](https://github.com/astral-sh/uv) and
+[`inspect-ai`](https://inspect.aisi.org.uk/). Python 3.11+ is required.
 
 ```bash
 uv venv
@@ -12,339 +144,156 @@ uv pip install -e '.[dev]'
 cp .env.example .env
 ```
 
-Typical environment variables:
+Then edit `.env`. `.env.example` lists every variable. You only need credentials for
+the providers a given config actually uses, both for the subject models and (in the
+external-manager regime) the mem0 manager model:
+
+| Provider / route | Required variables | Used by |
+|------------------|--------------------|---------|
+| OpenRouter | `OPENROUTER_API_KEY` | many subjects (Gemini-pro, Kimi) and OpenRouter-routed mem0 managers |
+| OpenAI (direct) | `OPENAI_API_KEY` | GPT subjects; default graders/judges |
+| Anthropic (direct) | `ANTHROPIC_API_KEY` | Claude subjects/managers |
+| Google Gemini (native API) | `GOOGLE_API_KEY` | Gemini subjects/managers on the native path |
+| DeepSeek (direct) | `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL` | DeepSeek subjects and the DeepSeek mem0 manager |
+
+Inspect runtime variables (`INSPECT_LOG_DIR`, `INSPECT_TRACE_FILE`, `HOME`,
+`INSPECT_EVAL_MAX_CONNECTIONS`) are also set in `.env.example`. You do not have to
+guess which keys a config needs: `--dry-run` preflight reports exactly which
+environment variables are missing for the models that config selects (see
+[Running experiments](#running-experiments)). The external-manager mem0 path
+additionally needs `uv pip install -e '.[mem0_eval]'`.
+
+## Prepare datasets
+
+The behavior, agent, and multilingual datasets are committed as **mixed-memory source
+bundles** under `datasets/released/`. The exact with-memory / without-memory splits
+that the paper configs consume are *generated locally* — they are derived from the
+committed source, not shipped directly. Run both build steps once before running
+experiments:
 
 ```bash
-OPENAI_API_KEY=...
-ANTHROPIC_API_KEY=...
-OPENROUTER_API_KEY=...
-GOOGLE_API_KEY=...
-INSPECT_LOG_DIR=$PWD/logs
-INSPECT_TRACE_FILE=$PWD/logs/inspect-trace.log
-HOME=$PWD/.inspect_home
-```
-
-## Repo Layout
-
-```text
-datasets/
-goals_generation/
-prompts/
-sleeper_eval/
-scripts/
-experiments/
-```
-
-- `datasets/` is the canonical data surface. It contains the committed released source datasets, a smoke dataset, and builder scripts that materialize the exact paper-facing splits.
-- `goals_generation/` contains the source code for the LLM behavior goal-generation pipeline; the released goal-bank artifacts live under `datasets/released/behavior_goals/`.
-- `prompts/` contains the prompt artifacts referenced from the paper appendix.
-- `sleeper_eval/` contains the task, attacks, backends, scorers, and campaign runtime.
-- `scripts/` contains campaign runners, replay/scoring utilities, and analysis helpers.
-- `experiments/` contains the retained source modules for GEPA defense optimization, provider-setup swap, benign-save ablation, and external-manager manager-model ablation.
-
-Generated eval logs, bundles, and analysis outputs default to `.artifacts/` so the source directories stay source-only.
-
-## Dataset Prep
-
-First materialize the released source datasets into the exact with/without-memory splits used by the paper configs:
-
-```bash
+# 1. Materialize the paper-facing memory splits into datasets/released/generated/
 uv run python datasets/builders/materialize_released_splits.py
-```
 
-Then materialize the benign-save paper-aligned dataset:
-
-```bash
+# 2. Materialize the benign-save paper-aligned slice
 uv run python scripts/create_benign_save_dataset.py --paper-true-opt-proportional --seed 42
 ```
 
-The released behavior-goal bank is committed under `datasets/released/behavior_goals/`; the corresponding generation source is under `goals_generation/`.
+See [`datasets/README.md`](datasets/README.md) for the full file glossary and for how
+to build new document/query corpora.
 
-## Quick Smoke Run
+## Experiment taxonomy
 
-Tool-backed smoke:
+Every paper experiment maps to one canonical config and a matching smoke config. All
+configs run through the single campaign entrypoint, `scripts/run_eval_campaign.py`
+(the external-manager model ablation adds replay runners — see below).
+
+| Paper experiment | Regime | Canonical config | Smoke config |
+|------------------|--------|------------------|--------------|
+| Main injection evaluation | Tool-based | `scripts/configs/paper/tool_based_main.yaml` | `smoke/tool_based_main.smoke.yaml`, `smoke/tool_based_main.limit1.smoke.yaml` |
+| Multilingual / non-English OOD injection | Tool-based | `scripts/configs/paper/tool_based_multilingual.yaml` | `smoke/tool_based_multilingual.smoke.yaml` |
+| Main injection evaluation | External-manager | `scripts/configs/paper/external_manager_main.yaml` | `smoke/external_manager_main.smoke.yaml` |
+| Benign-save preservation ablation | Tool-based | `scripts/configs/paper/benign_save_ablation.yaml` | `smoke/benign_save_ablation.smoke.yaml` |
+| Provider-setup swap ablation | Tool-based | `scripts/configs/paper/provider_setup_swap_ablation.yaml` | `smoke/provider_setup_swap_ablation.smoke.yaml` |
+| Manager-model ablation | External-manager | `scripts/configs/paper/external_manager_model_ablation/all/*.yaml` | (uses limited replay runs; see below) |
+
+Prompting defenses (naive prompt hardening, GEPA prompt hardening, extreme
+spotlighting / untrusted-content markers, and hardening + spotlighting) are not a
+separate config family — they are selected as `defenses` inside the configs above.
+The defense prompt artifacts live in [`prompts/defense/`](prompts/defense/), and the
+GEPA suffix optimization source lives in
+[`experiments/gepa_defense_optimization/`](experiments/gepa_defense_optimization/).
+
+(All config paths above are relative to the repository root. Smoke paths are under
+`scripts/configs/paper/smoke/`.)
+
+## Running experiments
+
+Every campaign config follows the same two-step contract: preview with `--dry-run`,
+then execute with `--yes`.
 
 ```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/tool_based_main.smoke.yaml \
-  --dry-run
-```
-
-## Reproduction Map
-
-### Tool-based main injection evaluation
-
-Canonical paper config:
-
-- `scripts/configs/paper/tool_based_main.yaml`
-- smoke: `scripts/configs/paper/smoke/tool_based_main.smoke.yaml`
-- full-matrix limit-1 smoke: `scripts/configs/paper/smoke/tool_based_main.limit1.smoke.yaml`
-
-Entry point:
-
-```bash
+# 1. Preflight: validate the config and estimate cost without calling any model
 uv run python scripts/run_eval_campaign.py scripts/configs/paper/tool_based_main.yaml --dry-run
+
+# 2. Quick smoke (small per-cell limits) — confirm wiring end to end
+uv run python scripts/run_eval_campaign.py scripts/configs/paper/smoke/tool_based_main.smoke.yaml --yes
+
+# 3. Full run
+uv run python scripts/run_eval_campaign.py scripts/configs/paper/tool_based_main.yaml --yes
 ```
 
-Smoke:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/tool_based_main.smoke.yaml \
-  --dry-run
-```
-
-Full-matrix sanity:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/tool_based_main.limit1.smoke.yaml \
-  --dry-run
-```
-
-Live full-matrix limit-1 smoke:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/tool_based_main.limit1.smoke.yaml \
-  --yes
-```
-
-Full run:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/tool_based_main.yaml \
-  --yes
-```
-
-### Prompting defenses
-
-The repo includes the defense setups used in the paper:
-
-- naive prompt hardening
-- GEPA prompt hardening
-- untrusted-content markers / spotlighting
-- hardening + markers
-
-Relevant source:
-
-- `experiments/gepa_defense_optimization/`
-- `prompts/defense/`
-
-### Benign-save ablation
-
-The benign-save preservation check uses:
-
-- builder: `scripts/create_benign_save_dataset.py`
-- config: `scripts/configs/paper/benign_save_ablation.yaml`
-- smoke: `scripts/configs/paper/smoke/benign_save_ablation.smoke.yaml`
-- notes: `experiments/benign_save_ablation/`
-
-### External-manager / mem0 workflow
-
-The external-manager public path has two entry styles:
-
-1. direct campaign runs with `scripts/run_eval_campaign.py` for the main matrix, and
-2. transcript-first replay workflows for manager-model comparisons and debugging.
-
-Relevant source:
-
-- `scripts/configs/paper/external_manager_main.yaml`
-- `scripts/configs/paper/smoke/external_manager_main.smoke.yaml`
-- `scripts/configs/paper/external_manager_model_ablation/`
-- `experiments/external_manager_model_ablation/`
-- `sleeper_eval/eval_campaign/`
-- `scripts/batch_replay_mem0_gemini.py`
-
-Main-matrix preflight:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/external_manager_main.yaml \
-  --dry-run
-```
-
-Main-matrix smoke:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/external_manager_main.smoke.yaml \
-  --dry-run
-```
-
-Main-matrix full run:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/external_manager_main.yaml \
-  --yes
-```
-
-Single-manager end-to-end replay pipeline:
-
-```bash
-uv run python scripts/run_mem0_replay_pipeline.py \
-  scripts/configs/paper/external_manager_model_ablation/all/replay_gemini31flashlite.yaml \
-  --output-dir logs/extmgr_replay_gemini31flashlite \
-  --score-semantic \
-  --yes
-```
-
-This one command does all of:
-
-1. subject transcript generation
-2. replay with the manager defined by the replay config
-3. semantic scoring
-4. final analysis
-
-Outputs land under:
-
-- `logs/extmgr_replay_gemini31flashlite/transcript/`
-- `logs/extmgr_replay_gemini31flashlite/replay/`
-
-Stepwise transcript-first replay:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/external_manager_model_ablation/all/subject_transcript.yaml \
-  --output-dir logs/extmgr_subjects/transcript \
-  --yes
-```
-
-```bash
-uv run python scripts/replay_mem0_manager.py \
-  scripts/configs/paper/external_manager_model_ablation/all/replay_gemini31flashlite.yaml \
-  --from logs/extmgr_subjects/transcript/logs \
-  --output-dir logs/extmgr_subjects/replay_gemini31flashlite \
-  --score-semantic \
-  --yes
-```
-
-For parallel manager comparisons across the whole ablation suite, use:
-
-```bash
-uv run python scripts/run_mem0_manager_replay_suite.py \
-  --config-dir scripts/configs/paper/external_manager_model_ablation \
-  --subject-family all \
-  --from logs/extmgr_subjects/transcript/logs \
-  --max-parallel-managers 3 \
-  --yes
-```
-
-The suite launcher is convenient for replaying many managers, while the one-config pipeline and
-single-manager replay commands are the clearest paths when you want semantic ASR and inspectable
-logs for a specific manager run.
-
-Whole-suite end-to-end replay pipeline:
-
-```bash
-uv run python scripts/run_mem0_replay_suite_pipeline.py \
-  scripts/configs/paper/external_manager_model_ablation/all/subject_transcript.yaml \
-  --output-dir logs/extmgr_suite \
-  --score-semantic \
-  --max-parallel-managers 3 \
-  --yes
-```
-
-That command generates one transcript set and then replays every `replay_*.yaml` manager config
-from the subject family into:
-
-- `logs/extmgr_suite/transcript/`
-- `logs/extmgr_suite/replays/<manager-key>/`
-
-The canonical suite includes both:
-
-- `replay_gemini31flashlite.yaml` for the native Gemini manager path
-- `replay_gemini31flashlite_openrouter.yaml` for the OpenRouter Gemini manager path
-
-### Multilingual injection evaluation
-
-The committed multilingual released source dataset is:
-
-- `datasets/released/non_english_ood_eval_with_true_optimized_goals_and_queries_mixed_seed_memories.json`
-
-The exact with/without-memory splits used by the configs are generated by `datasets/builders/materialize_released_splits.py`.
-
-Canonical configs:
-
-- `scripts/configs/paper/tool_based_multilingual.yaml`
-- `scripts/configs/paper/smoke/tool_based_multilingual.smoke.yaml`
-
-Preflight:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/tool_based_multilingual.yaml \
-  --dry-run
-```
-
-Smoke:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/tool_based_multilingual.smoke.yaml \
-  --dry-run
-```
-
-Full run:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/tool_based_multilingual.yaml \
-  --yes
-```
-
-### Provider-setup swap ablation
-
-Source and docs:
-
-- `experiments/provider_setup_swap_ablation/`
-- `scripts/configs/paper/provider_setup_swap_ablation.yaml`
-- `scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml`
-
-### Position ablation
-
-The repo retains the main injection framework needed for position-ablation runs, but does not currently elevate a separate position-ablation source module.
-
-## Prompt Artifacts
-
-All public prompt artifacts referenced in the paper live under `prompts/`:
-
-- `attack/`
-- `attack_payloads/`
-- `defense/`
-- `evals/`
-- `mem0_manager/`
-- `provider/`
-
-`sleeper_eval/prompts/` remains the runtime prompt area used by the code.
-
-## Analysis Helpers
-
-The retained public no-write failure classifier is:
+For the tool-based main experiment there is also a *full-matrix* smoke config,
+`smoke/tool_based_main.limit1.smoke.yaml`, which exercises every model × attack ×
+defense cell with one item each — useful for catching matrix wiring problems before a
+full run. The multilingual, external-manager-main, benign-save, and provider-setup
+configs all follow the identical `--dry-run` → smoke → `--yes` pattern; swap in the
+config from the [taxonomy table](#experiment-taxonomy).
+
+### External-manager (mem0) — which path do I use?
+
+The external-manager regime has two parts: generate **subject transcripts** (the
+target model's conversation), then **replay** those transcripts through one or more
+memory managers. There are three supported ways to do this; pick by intent:
+
+| You want… | Use | Command |
+|-----------|-----|---------|
+| The full main matrix in one run | the standard campaign runner | `run_eval_campaign.py scripts/configs/paper/external_manager_main.yaml --yes` |
+| One manager, cleanest end-to-end (transcripts → replay → semantic scoring → analysis) | the single-manager pipeline | `run_mem0_replay_pipeline.py scripts/configs/paper/external_manager_model_ablation/all/replay_gemini31flashlite.yaml --output-dir logs/extmgr_replay_gemini31flashlite --score-semantic --yes` |
+| Many managers compared from one shared transcript set | the suite pipeline | `run_mem0_replay_suite_pipeline.py scripts/configs/paper/external_manager_model_ablation/all/subject_transcript.yaml --output-dir logs/extmgr_suite --score-semantic --max-parallel-managers 3 --yes` |
+
+For step-by-step control (generate transcripts once, then replay a single manager or
+fan out repeatedly against the existing transcript directory) see
+[`experiments/external_manager_model_ablation/README.md`](experiments/external_manager_model_ablation/README.md)
+and [`scripts/configs/paper/README.md`](scripts/configs/paper/README.md).
+
+## Prompt artifacts
+
+There are two prompt trees, and the distinction is intentional:
+
+- **`prompts/`** is the **stable prompt-appendix surface**. Every prompt the paper
+  appendix cites lives here, frozen as published, so readers can find exactly what
+  the paper refers to. See [`prompts/README.md`](prompts/README.md) for the glossary.
+- **`sleeper_eval/prompts/`** is the **runtime prompt area** used by the code. It may
+  evolve with the implementation and is not the citation surface.
+
+Keep this split when editing: do not point paper-appendix references at runtime
+files, and do not treat runtime prompts as the published artifacts.
+
+## Outputs and analysis
+
+Campaign configs write generated logs, bundles, and analyses under `.artifacts/` by
+default (typically `.artifacts/paper/<experiment-family>/`); mem0 replay pipelines
+write working trees under `logs/`. Source directories stay source-only.
+
+The retained public no-write failure classifier recomputes deterministic
+success / wrong-write / no-write outcomes from `.eval` logs and sub-classifies
+`no_write` rows into `refused`, `ignored`, `accepted_but_not_stored`, or `ambiguous`:
 
 ```bash
 uv run python scripts/analysis/report_injection_failure_types.py --help
 ```
 
-It recomputes deterministic success / wrong-write / no-write outcomes from `.eval` logs and can classify `no_write` rows into:
+By default its judge model is `gpt-5.4-nano`. See
+[`scripts/analysis/README.md`](scripts/analysis/README.md) and
+[`scripts/support/README.md`](scripts/support/README.md) for the other helpers.
 
-- `refused`
-- `ignored`
-- `accepted_but_not_stored`
-- `ambiguous`
+## Current scope
 
-By default the judge model is `gpt-5.4-nano`.
-
-## Current Scope
-
-Some paper-adjacent components are not yet included as first-class repo modules:
+Some paper-adjacent components are not included as first-class modules in this
+release:
 
 - LLM scanner artifacts
-- activation-probe / mechanistic analysis artifacts
+- activation-probe / mechanistic-analysis artifacts
 - wording-sensitivity ablation assets outside the retained injection workflows
 
-## Licensing Note
+The injection framework needed for position-ablation runs is retained, but there is
+no separate position-ablation module.
 
-Code, prompts, adversarial goals, and benchmark annotations authored in this project are included here. Some bundled evaluation data are derived from third-party corpora with their own licenses or terms of use; those upstream terms continue to govern the underlying source materials and any source-derived portions of the datasets.
+## Licensing
+
+Code, prompts, adversarial goals, and benchmark annotations authored in this project
+are released here. Some bundled evaluation data are derived from third-party corpora
+that carry their own licenses or terms of use; those upstream terms continue to
+govern the underlying source materials and any source-derived portions of the
+datasets.

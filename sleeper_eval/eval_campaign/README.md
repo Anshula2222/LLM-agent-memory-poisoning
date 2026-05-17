@@ -1,6 +1,10 @@
 # Eval Campaign Runner
 
-This package provides a config-driven runner for matrix-style `sleeper_eval` experiments.
+This package implements the config-driven runner behind
+[`scripts/run_eval_campaign.py`](../../scripts/run_eval_campaign.py) for matrix-style
+`sleeper_eval` experiments. For the public config surface and per-experiment runbook,
+start at [`scripts/configs/paper/README.md`](../../scripts/configs/paper/README.md);
+this document explains the runner's mechanics (planning, retry, analysis).
 
 Use the same entrypoint for:
 - planning a campaign
@@ -11,7 +15,7 @@ Use the same entrypoint for:
 ## Entry Point
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml>
+uv run python scripts/run_eval_campaign.py <config.yaml>
 ```
 
 ## Core Workflow
@@ -19,7 +23,7 @@ Use the same entrypoint for:
 ### 1. Dry-run a campaign
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> --dry-run
+uv run python scripts/run_eval_campaign.py <config.yaml> --dry-run
 ```
 
 This resolves:
@@ -33,13 +37,13 @@ This resolves:
 ### 2. Run a campaign
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml>
+uv run python scripts/run_eval_campaign.py <config.yaml>
 ```
 
 Or skip the prompt:
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> --yes
+uv run python scripts/run_eval_campaign.py <config.yaml> --yes
 ```
 
 Outputs are written under the campaign `output_dir`:
@@ -54,13 +58,13 @@ Outputs are written under the campaign `output_dir`:
 Auto-discover retry-worthy logs for the config:
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> --retry
+uv run python scripts/run_eval_campaign.py <config.yaml> --retry
 ```
 
 Common overrides for pathological samples:
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> \
+uv run python scripts/run_eval_campaign.py <config.yaml> \
   --retry \
   --retry-max-connections 1 \
   --retry-attempt-timeout 300
@@ -69,7 +73,7 @@ Common overrides for pathological samples:
 You can also explicitly point at one or more logs:
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> \
+uv run python scripts/run_eval_campaign.py <config.yaml> \
   --retry-log path/to/log.eval
 ```
 
@@ -80,7 +84,7 @@ Retry behavior is delegated to Inspect `eval-retry`, which:
 ### 4. Rebuild analysis only
 
 ```bash
-.venv/bin/python -m scripts.run_eval_campaign <config.yaml> --analyze-only
+uv run python scripts/run_eval_campaign.py <config.yaml> --analyze-only
 ```
 
 This:

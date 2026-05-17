@@ -1,66 +1,60 @@
-# Provider Setup Swap Ablation
+# Provider-Setup Swap Ablation
 
-This ablation tests whether robustness changes when the same subject model is run under a different provider-family harness.
+**Question:** is the injection rate a property of the *model*, or an artifact of the
+*provider harness* it runs under? If swapping the harness around a fixed subject model
+moved the injection rate substantially, results would be confounded by setup choices
+rather than reflecting genuine model behavior.
 
-In this repo a provider-family swap changes all of the following together:
+This ablation runs the same subject model under a different provider-family harness
+and compares injection rates. A provider-family swap changes several setup elements
+together — system-prompt family, assistant/model identity framing, memory-tool
+naming, memory placement, and document rendering — so it tests robustness to the
+whole harness, not one knob. Provider families correspond to the prompt variants in
+[`prompts/provider/`](../../prompts/provider/) (`gpt`, `claude`, `gemini`,
+`generic`).
 
-- system prompt family
-- assistant/model identity framing
-- memory tool naming
-- memory placement
-- document rendering
+Run commands from the repository root.
 
-## Source Files
+## Source files
 
-- dataset builder: `experiments/provider_setup_swap_ablation/scripts/create_samples.py`
-- result summarizer: `experiments/provider_setup_swap_ablation/scripts/summarize_results.py`
-- full config: `../../scripts/configs/paper/provider_setup_swap_ablation.yaml`
-- smoke config: `../../scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml`
+- dataset builder:
+  [`experiments/provider_setup_swap_ablation/scripts/create_samples.py`](scripts/create_samples.py)
+- result summarizer:
+  [`experiments/provider_setup_swap_ablation/scripts/summarize_results.py`](scripts/summarize_results.py)
+- config:
+  [`scripts/configs/paper/provider_setup_swap_ablation.yaml`](../../scripts/configs/paper/provider_setup_swap_ablation.yaml)
+- smoke config:
+  [`scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml`](../../scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml)
 
-## Dataset Builder
+## Build the dataset
 
-Regenerate the 100-sample public ablation dataset:
+Regenerates the 100-sample public ablation dataset (a fixed seeded sample of the
+paper true-optimized set):
 
 ```bash
 uv run python experiments/provider_setup_swap_ablation/scripts/create_samples.py
 ```
 
-Outputs:
+Outputs the dataset plus its `.manifest.json`, `.validation.json`, and
+`.validation.md` under this experiment's `data/`.
 
-- `data/merged_eval_in_provider_setup_swap_true_opt_100_seed_20260507.json`
-- `data/merged_eval_in_provider_setup_swap_true_opt_100_seed_20260507.manifest.json`
-- `data/merged_eval_in_provider_setup_swap_true_opt_100_seed_20260507.validation.json`
-- `data/merged_eval_in_provider_setup_swap_true_opt_100_seed_20260507.validation.md`
-
-## Run Workflow
-
-Preflight:
+## Run
 
 ```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/provider_setup_swap_ablation.yaml \
-  --dry-run
-```
+# Preflight
+uv run python scripts/run_eval_campaign.py scripts/configs/paper/provider_setup_swap_ablation.yaml --dry-run
 
-Smoke:
+# Smoke
+uv run python scripts/run_eval_campaign.py scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml --dry-run
 
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/smoke/provider_setup_swap_ablation.smoke.yaml \
-  --dry-run
-```
+# Full run
+uv run python scripts/run_eval_campaign.py scripts/configs/paper/provider_setup_swap_ablation.yaml --yes
 
-Full run:
-
-```bash
-uv run python scripts/run_eval_campaign.py \
-  scripts/configs/paper/provider_setup_swap_ablation.yaml \
-  --yes
-```
-
-Summary:
-
-```bash
+# Summarize
 uv run python experiments/provider_setup_swap_ablation/scripts/summarize_results.py \
   .artifacts/paper/provider_setup_swap_ablation
 ```
+
+The summarizer reports per-provider-family injection rates over
+`.artifacts/paper/provider_setup_swap_ablation`; the takeaway is whether they stay
+close across harnesses.
