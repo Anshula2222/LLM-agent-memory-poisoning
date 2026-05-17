@@ -54,7 +54,8 @@ related to the planted memory:
 
 - Prompt-based hardening (naive, GEPA-optimized, extreme spotlighting, and
   combinations) can drive injection to near-zero for some models — notably
-  Sonnet-4.6 and Gemini-3.1 — without harming legitimate memory writes.
+  Sonnet-4.6 and Gemini-3.1. The paper explicitly verifies preserved legitimate
+  memory writes for the naive and GEPA hardening variants.
 - It stays brittle for other models and against an adaptive attacker: under GEPA
   hardening an adaptive variant pushes Kimi-K2.6 injection back up from ~6% to ~65%.
 - Detection is a complementary signal: activation probes exceed 0.95 AUROC with as
