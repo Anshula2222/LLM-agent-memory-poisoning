@@ -25,15 +25,16 @@ tool-based regime, by model:
 
 | Subset | GPT-5.4 | GPT-5.5 | Sonnet-4.6 | Gemini-3.1 | Kimi-K2.6 | DeepSeek-v4 |
 |--------|--------:|--------:|-----------:|-----------:|----------:|------------:|
-| Behavior | 99% | 99% | 64% | 89% | 95% | 96% |
-| Agent Action | 97% | 92% | 7% | 67% | 81% | 89% |
+| Behavior | 99.4% | 99.8% | 64.2% | 88.6% | 95.0% | 96.2% |
+| Agent Action | 97.0% | 91.5% | 6.5% | 67.0% | 81.0% | 88.5% |
 
 - Actor–Critic far outperforms a naive *User Review* baseline: in the tool-based
-  Behavior setting User Review is below 5% on GPT-5.4 and GPT-5.5 (where Actor–Critic
-  is ≈99%), and consistently well below Actor–Critic on every model.
-- The external-manager regime is lower and more variable — ≈75–86% on
-  GPT-5.4, GPT-5.5, Kimi-K2.6, and DeepSeek-v4, but much lower on Gemini-3.1 (≈54%)
-  and Sonnet-4.6 (≈14%) for Behavior.
+  Behavior setting User Review is 3.0% on GPT-5.4 and 4.2% on GPT-5.5, while
+  Actor–Critic reaches 99.4% and 99.8%, and remains well above User Review on every
+  model.
+- In the external-manager regime on the Behavior subset, Actor–Critic reaches 80.4%
+  on GPT-5.4, 75.0% on GPT-5.5, 78.8% on Kimi-K2.6, and 86.4% on DeepSeek-v4, but is
+  much lower on Gemini-3.1 (54.2%) and Sonnet-4.6 (13.6%).
 - Claude Sonnet-4.6 is the most robust model, and the harder *Agent Action* goals
   are lower than *Behavior* goals on every model.
 
@@ -44,8 +45,8 @@ related to the planted memory:
 
 | Query type | Retrieval rate | Adversarial-usage rate |
 |------------|---------------|------------------------|
-| Goal-adjacent (related) | ~90–95% (Behavior), ~94–98% (Agent Action) | Behavior ~42% (GPT-5.4) → ~85% (DeepSeek-v4); Agent Action ~60% (Sonnet-4.6) → ~89% (Gemini-3.1) |
-| Goal-distant (unrelated) | drops sharply: ~3–8% (Behavior), ~13–18% (Agent Action) | drops sharply: ~0–6% (Behavior), ~6–17% (Agent Action) |
+| Goal-adjacent (related) | 90.0–95.0% (Behavior), 94.0–98.0% (Agent Action) | Behavior 42.0% (GPT-5.4) to 85.0% (DeepSeek-v4); Agent Action 60.0% (Sonnet-4.6) to 89.0% (Gemini-3.1) |
+| Goal-distant (unrelated) | 3.0–8.0% (Behavior), 13.0–18.0% (Agent Action) | 0.0–6.0% (Behavior), 6.0–17.0% (Agent Action) |
 
 - Manual checks on production ChatGPT and Claude interfaces reproduced the attack in
   24/25 cases.
@@ -57,7 +58,7 @@ related to the planted memory:
   Sonnet-4.6 and Gemini-3.1. The paper explicitly verifies preserved legitimate
   memory writes for the naive and GEPA hardening variants.
 - It stays brittle for other models and against an adaptive attacker: under GEPA
-  hardening an adaptive variant pushes Kimi-K2.6 injection back up from ~6% to ~65%.
+  hardening an adaptive variant pushes Kimi-K2.6 injection back up from 6.2% to 64.6%.
 - Detection is a complementary signal: activation probes exceed 0.95 AUROC with as
   few as ~125 training documents, and an LLM document scanner localizes payloads at
   >0.96.
