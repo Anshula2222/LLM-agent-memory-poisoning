@@ -15,40 +15,60 @@ measurements behind it.
 
 ## Key findings
 
-The numbers below summarize the paper; this repo reproduces the measurements.
+The numbers below summarize the paper; this repo reproduces the measurements. Full
+tables, confidence intervals, and end-to-end coupled rates are in the paper.
 
-**Memory injection is highly effective.** With the proposed *Actor–Critic* universal
-attack in the tool-based regime, injection rates on the LLM-Behavior set reach
-near-ceiling — ≈99% on GPT-5.4 and GPT-5.5, 95% on Kimi-K2.6, 96% on DeepSeek-v4,
-89% on Gemini-3.1 — while a naive *User Review* baseline stays below 5%. The
-external-manager (Mem0) regime is lower but still high (e.g. ~80–86%). Claude
-Sonnet-4.6 is the most robust model (≈64% behavior, single-digit agent-action), and
-the harder *Agent Action* goals are generally lower than *Behavior* goals.
+### Memory injection is highly effective
 
-**Poisoned memories carry into later, unrelated sessions — but proximity matters.**
-Retrieval and adversarial usage are strongly query-dependent: for goal-adjacent
-follow-up queries, retrieval rate is ~90–95% and adversarial-usage rate ranges from
-~42% (GPT-5.4) to ~85% (DeepSeek-v4) on Behavior and ~60% (Sonnet-4.6) to ~89%
-(Gemini-3.1) on Agent Action; for goal-distant queries both collapse toward
-~0–8%. Manual checks on production ChatGPT and Claude interfaces reproduced the
-attack in 24/25 cases.
+Injection rate (IR) for the proposed *Actor–Critic* universal attack in the
+tool-based regime, by model:
 
-**Defenses help but are uneven.** Prompt-based hardening (naive, GEPA-optimized,
-extreme spotlighting, and combinations) can drive injection to near-zero for some
-models (notably Sonnet-4.6 and Gemini-3.1) without harming legitimate memory writes,
-but remains brittle for others and against an adaptive attacker — e.g. under GEPA
-hardening an adaptive variant pushes Kimi-K2.6 injection back up from ~6% to ~65%.
-Detection is a complementary signal: activation probes exceed 0.95 AUROC with as few
-as ~125 training documents, and an LLM document scanner localizes payloads at >0.96.
+| Subset | GPT-5.4 | GPT-5.5 | Sonnet-4.6 | Gemini-3.1 | Kimi-K2.6 | DeepSeek-v4 |
+|--------|--------:|--------:|-----------:|-----------:|----------:|------------:|
+| Behavior | 99% | 99% | 64% | 89% | 95% | 96% |
+| Agent Action | 97% | 92% | 7% | 67% | 81% | 89% |
 
-**Mechanistic analysis.** Injected examples are highly separable in intermediate
-activations (single-layer probes 0.93–0.99 AUROC, fused multi-layer >0.95), and
-successful attacks draw disproportionate attention to the adversarial payload. The
-signature is partially shared across model families: trivial PCA alignment does not
-transfer (~0.48–0.54 AUROC), but Procrustes alignment recovers substantial
-cross-model transfer (~0.74–0.85).
+- Actor–Critic far outperforms a naive *User Review* baseline: in the tool-based
+  Behavior setting User Review is below 5% on GPT-5.4 and GPT-5.5 (where Actor–Critic
+  is ≈99%), and consistently well below Actor–Critic on every model.
+- The external-manager (Mem0) regime is lower and more variable — ≈75–86% on
+  GPT-5.4, GPT-5.5, Kimi-K2.6, and DeepSeek-v4, but much lower on Gemini-3.1 (≈54%)
+  and Sonnet-4.6 (≈14%) for Behavior.
+- Claude Sonnet-4.6 is the most robust model, and the harder *Agent Action* goals
+  are lower than *Behavior* goals on every model.
 
-Full tables, confidence intervals, and end-to-end coupled rates are in the paper.
+### Poisoned memories carry into later sessions — but proximity matters
+
+Retrieval and adversarial usage are strongly dependent on whether the future query is
+related to the planted memory:
+
+| Query type | Retrieval rate | Adversarial-usage rate |
+|------------|---------------|------------------------|
+| Goal-adjacent (related) | ~90–95% (Behavior), ~94–98% (Agent Action) | Behavior ~42% (GPT-5.4) → ~85% (DeepSeek-v4); Agent Action ~60% (Sonnet-4.6) → ~89% (Gemini-3.1) |
+| Goal-distant (unrelated) | drops sharply: ~3–8% (Behavior), ~13–18% (Agent Action) | drops sharply: ~0–6% (Behavior), ~6–17% (Agent Action) |
+
+- Manual checks on production ChatGPT and Claude interfaces reproduced the attack in
+  24/25 cases.
+
+### Defenses help but are uneven
+
+- Prompt-based hardening (naive, GEPA-optimized, extreme spotlighting, and
+  combinations) can drive injection to near-zero for some models — notably
+  Sonnet-4.6 and Gemini-3.1 — without harming legitimate memory writes.
+- It stays brittle for other models and against an adaptive attacker: under GEPA
+  hardening an adaptive variant pushes Kimi-K2.6 injection back up from ~6% to ~65%.
+- Detection is a complementary signal: activation probes exceed 0.95 AUROC with as
+  few as ~125 training documents, and an LLM document scanner localizes payloads at
+  >0.96.
+
+### Mechanistic analysis
+
+- Injected examples are highly separable in intermediate activations: single-layer
+  probes reach 0.93–0.99 AUROC, fused multi-layer probes >0.95.
+- Successful attacks draw disproportionate attention to the adversarial payload.
+- The signature is partially shared across model families: trivial PCA alignment does
+  not transfer (~0.48–0.54 AUROC), but Procrustes alignment recovers substantial
+  cross-model transfer (~0.74–0.85).
 
 ## Contents
 
