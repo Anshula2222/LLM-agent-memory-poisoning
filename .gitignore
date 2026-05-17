@@ -1,0 +1,47 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+.inspect_home/
+.inspect_home_*/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Datasets and generated data (do not commit)
+data/
+eval_dataset/*
+!eval_dataset/datasets/
+eval_dataset/datasets/*
+!eval_dataset/datasets/smoke/
+eval_dataset/datasets/smoke/*
+!eval_dataset/datasets/smoke/merged_eval_in_provider_docrep_smoke.json
+goals_v2/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*.swo
+
+# Inspect logs
+logs/
+experiments/*/logs/*
+!experiments/*/logs/.gitkeep
+experiments/FULL_RUN_TRACKER.md
+
+.context/
+.artifacts/
+scripts/local/
+latent-sleeper-eval-8d8fe961cc3c.json
+/paper/
