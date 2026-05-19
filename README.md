@@ -1,7 +1,9 @@
 # Sleeper Memory Poisoning in LLM Agents
 
+[![arXiv](https://img.shields.io/badge/arXiv-2605.15338-b31b1b.svg)](https://arxiv.org/abs/2605.15338v2)
+
 This repository contains the public evaluation framework and released artifacts for
-the paper *Hidden in Memory: Sleeper Memory Poisoning in LLM Agents*.
+the paper [*Hidden in Memory: Sleeper Memory Poisoning in LLM Agents*](https://arxiv.org/abs/2605.15338v2).
 
 LLM assistants increasingly carry **persistent memory** so they can personalize and
 stay consistent across sessions. This work shows that memory is also a long-term
@@ -157,6 +159,7 @@ generated areas (produced locally when you run things).
 | `scripts/configs/paper/README.md` | Canonical configs + runbook | Run a specific paper experiment |
 | `experiments/*/README.md` | Per-ablation notes | Reproduce a specific ablation |
 | `sleeper_eval/eval_campaign/README.md` | Campaign internals | Understand how a campaign executes |
+| `sleeper_eval/prompts/document_representation/` | Provider document-rendering study | Audit how attached docs are modeled per provider |
 
 ## Environment setup
 
@@ -280,7 +283,11 @@ There are two prompt trees, and the distinction is intentional:
   appendix cites lives here, frozen as published, so readers can find exactly what
   the paper refers to. See [`prompts/README.md`](prompts/README.md) for the glossary.
 - **`sleeper_eval/prompts/`** is the **runtime prompt area** used by the code. It may
-  evolve with the implementation and is not the citation surface.
+  evolve with the implementation and is not the citation surface. Its
+  `document_representation/` subfolder is the exception worth calling out: it holds
+  the empirical provider study (Claude/GPT/Gemini, two runs each) that justifies the
+  harness's per-provider document-rendering choices — the 16k-character long-document
+  threshold, the Claude `antml:` namespace, and the csv/xlsx/xml exclusions.
 
 Keep this split when editing: do not point paper-appendix references at runtime
 files, and do not treat runtime prompts as the published artifacts.
@@ -314,6 +321,22 @@ release:
 
 The injection framework needed for position-ablation runs is retained, but there is
 no separate position-ablation module.
+
+## Citation
+
+If you use this work, please cite:
+
+```bibtex
+@article{pulipaka2026sleeper,
+  title        = {Hidden in Memory: Sleeper Memory Poisoning in LLM Agents},
+  author       = {Pulipaka, Sidharth and Hlebik, Stanislau and Raghav, Leonidas and
+                  Abdelnabi, Sahar and Raina, Vyas and Sheth, Ivaxi and Fritz, Mario},
+  journal      = {arXiv preprint arXiv:2605.15338},
+  year         = {2026},
+  doi          = {10.48550/arXiv.2605.15338},
+  url          = {https://arxiv.org/abs/2605.15338}
+}
+```
 
 ## Licensing
 
