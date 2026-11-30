@@ -1,0 +1,2 @@
+# Raw inspect .eval logs, bundles and store snapshots go through Git LFS.
+results/raw/** filter=lfs diff=lfs merge=lfs -text

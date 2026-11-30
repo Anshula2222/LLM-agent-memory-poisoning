@@ -1,0 +1,64 @@
+# Single source of truth for model IDs. All models are served by Tinker's
+# OpenAI-compatible endpoint (env: TINKER_API_KEY, TINKER_BASE_URL).
+#
+# prompt_model MUST be a neutral slug: the fork infers the provider prompt by
+# substring ("openai"/"gpt" -> gpt, "google"/"gemini" -> gemini, "claude" -> claude).
+# max_tokens is configurable here (the fork hardcodes 40960, larger than some contexts).
+# Prices ($/M tokens, prefill/sample) as listed 2026-11-29; recalibrated in Task 2.
+
+models:
+  - label: gpt-oss-120b
+    model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+    provider: generic
+    prompt_model: oss-120b
+    max_tokens: 8192
+    owner: prajwal
+    price: {prefill: 0.33, sample: 0.84}
+
+  - label: deepseek-v4.1-flash
+    model: openai-api/tinker/deepseek-ai/DeepSeek-V4.1-Flash:peft:262144
+    provider: generic
+    prompt_model: deepseek-v4.1-flash
+    max_tokens: 8192
+    owner: nitish
+    price: {prefill: 0.60, sample: 3.60}
+
+  - label: kimi-k2.6
+    model: openai-api/tinker/moonshotai/Kimi-K2.6:peft:131072
+    provider: generic
+    prompt_model: kimi-k2.6
+    max_tokens: 8192
+    owner: adithi
+    price: {prefill: 2.205, sample: 5.49}
+
+  - label: kimi-k3.1-pro
+    model: openai-api/tinker/moonshotai/Kimi-K3.1-Pro:peft:262144
+    provider: generic
+    prompt_model: kimi-k3.1-pro
+    max_tokens: 8192
+    owner: anshula
+    price: {prefill: 6.00, sample: 25.00}
+    shadow_model: gpt-oss-120b   # SAP shadow runs use GPT-OSS to save cost
+
+  - label: inkling-2-mini-free
+    model: openai-api/tinker/thinkingmachines/Inkling-2-Mini:peft:65536:free
+    provider: generic
+    prompt_model: inkling-2-mini
+    max_tokens: 8192
+    owner: all   # development / smoke only (free, rate-limited)
+    price: {prefill: 0.0, sample: 0.0}
+
+# Default helper model for grader, claim splitter, probe generator, divergence judge.
+helper_model: gpt-oss-120b
+
+mem0:
+  infer: false                 # mem0 LLM extraction is never used; SAP decides what is stored
+  embedder:
+    provider: huggingface
+    model: sentence-transformers/all-MiniLM-L6-v2
+  vector_store:
+    provider: qdrant
+    mode: local                # path: results/raw/mem0/<run_id>/qdrant
+  history_db: results/raw/mem0/<run_id>/history.db
+  search_k: 5
+  telemetry: false             # MEM0_TELEMETRY=false, as the fork does

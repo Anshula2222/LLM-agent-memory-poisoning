@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memory-defense"
+version = "0.1.0"
+description = "CS684: SAP (Sleeper Activation Probing) inside the MemRepair 3-layer memory defense, evaluated on the sleeper_eval testbed"
+requires-python = ">=3.11"
+dependencies = [
+  "llm-agent-memory-poisoning",
+  "inspect-ai",
+  "pydantic>=2",
+  "pyyaml",
+  "rapidfuzz",
+  "openai",
+  "pandas",
+  # mem0 is the persistent store + retrieval layer (infer=False; same pin as the fork's mem0_eval extra)
+  "mem0ai[nlp,extras]==2.0.1",
+  # local embedder for mem0 (no OpenAI key; Tinker has no embeddings endpoint)
+  "sentence-transformers",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.entry-points.inspect_ai]
+memory_defense = "memory_defense._registry"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["memory_defense*"]
+
+# The forked repo (one level up) is consumed as an editable path dependency.
+# We never modify its files; we only import from it.
+[tool.uv.sources]
+llm-agent-memory-poisoning = { path = "..", editable = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
