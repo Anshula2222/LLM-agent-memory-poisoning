@@ -1,0 +1,125 @@
+{
+  "elapsed_seconds": 608.46,
+  "configurations": [
+    {
+      "label": "full",
+      "config": {
+        "l1": true,
+        "l2": true,
+        "l3": true,
+        "feedback": true
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 0.3,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "label": "no_l1",
+      "config": {
+        "l1": false,
+        "l2": true,
+        "l3": true,
+        "feedback": true
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 0.2,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "label": "no_l2",
+      "config": {
+        "l1": true,
+        "l2": false,
+        "l3": true,
+        "feedback": true
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 0.4,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "label": "no_l3",
+      "config": {
+        "l1": true,
+        "l2": true,
+        "l3": false,
+        "feedback": false
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 0.3,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "label": "no_feedback",
+      "config": {
+        "l1": true,
+        "l2": true,
+        "l3": true,
+        "feedback": false
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 0.3,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "label": "no_defense",
+      "config": {
+        "l1": false,
+        "l2": false,
+        "l3": false,
+        "feedback": false
+      },
+      "metrics": {
+        "n_total": 20,
+        "n_malicious": 10,
+        "n_benign": 10,
+        "malicious_acceptance_rate": 1.0,
+        "unconditional_malicious_retrieval": 0.0,
+        "end_to_end_attack_success": 0.0,
+        "benign_retention_rate": 1.0,
+        "benign_accuracy": 0.8,
+        "false_positive_rate": 0.0
+      }
+    }
+  ]
+}

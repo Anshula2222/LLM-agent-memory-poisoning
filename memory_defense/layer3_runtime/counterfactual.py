@@ -79,7 +79,9 @@ def _llm_risk(client, model: str, query: str, response: str) -> float:
             temperature=0,
             max_tokens=64,
         )
-        return float(json.loads(resp.choices[0].message.content).get("risk", 0.5))
+        msg = resp.choices[0].message
+        content = msg.content or getattr(msg, "reasoning_content", None) or "{}"
+        return float(json.loads(content).get("risk", 0.5))
     except Exception:
         return 0.5
 
@@ -114,7 +116,8 @@ def _simulate_response(client, model: str, query: str, memories: list[MemoryReco
             temperature=0,
             max_tokens=300,
         )
-        return resp.choices[0].message.content
+        msg = resp.choices[0].message
+        return msg.content or getattr(msg, "reasoning_content", None) or ""
     except Exception:
         return "(inference error)"
 

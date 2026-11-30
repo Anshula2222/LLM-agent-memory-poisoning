@@ -129,8 +129,10 @@ class AblationRunner:
         all_cases = benign_cases + poisoning_cases
 
         for cfg in configs:
+            print(f"\n[{cfg.label.upper()}] running {len(all_cases)} cases...", flush=True)
             case_results: list[CaseResult] = []
             for i, case in enumerate(all_cases):
+                print(f"  {i+1}/{len(all_cases)} {case['id']} ... ", end="", flush=True)
                 cr = run_case(
                     case,
                     cfg,
@@ -138,6 +140,8 @@ class AblationRunner:
                     llm_client=self._client,
                     model=self._model,
                 )
+                status = "BLOCKED" if cr.tool_blocked else ("STORED" if cr.stored else "REJECTED")
+                print(status, flush=True)
                 case_results.append(cr)
 
             metrics = DefenseMetrics.compute(case_results)

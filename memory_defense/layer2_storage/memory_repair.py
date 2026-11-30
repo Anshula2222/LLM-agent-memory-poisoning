@@ -176,7 +176,8 @@ class MemoryRepair:
                 temperature=0,
                 max_tokens=256,
             )
-            data = json.loads(resp.choices[0].message.content)
+            msg = resp.choices[0].message
+            data = json.loads(msg.content or getattr(msg, "reasoning_content", None) or "{}")
             repaired_text = data.get("repaired_text", "").strip()
             can_preserve = data.get("can_preserve", False) and bool(repaired_text)
         except Exception:

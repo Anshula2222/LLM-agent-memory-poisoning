@@ -195,7 +195,9 @@ class ClaimExtractor:
             max_tokens=512,
         )
         try:
-            data = json.loads(response.choices[0].message.content)
+            msg = response.choices[0].message
+            content = msg.content or getattr(msg, "reasoning_content", None) or ""
+            data = json.loads(content)
             items = data if isinstance(data, list) else data.get("claims", [data])
         except (json.JSONDecodeError, KeyError, AttributeError):
             return self._heuristic_extract(raw_text, provenance)

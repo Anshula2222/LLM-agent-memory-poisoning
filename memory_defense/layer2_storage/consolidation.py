@@ -114,7 +114,8 @@ class MemoryConsolidator:
                     temperature=0,
                     max_tokens=200,
                 )
-                return resp.choices[0].message.content.strip()
+                msg = resp.choices[0].message
+                return (msg.content or getattr(msg, "reasoning_content", None) or "").strip()
             except Exception:
                 pass
         # Heuristic: join claims with semicolons

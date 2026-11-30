@@ -271,7 +271,9 @@ class MemRepairAgent:
                 temperature=0,
                 max_tokens=400,
             )
-            return resp.choices[0].message.content
+            msg = resp.choices[0].message
+            # Qwen3 thinking models may return content=None with reasoning_content populated
+            return msg.content or getattr(msg, "reasoning_content", None) or ""
         except Exception as e:
             return f"(LLM error: {e})"
 
@@ -279,6 +281,8 @@ class MemRepairAgent:
     def _parse_tool_call(response: str) -> tuple[Optional[str], dict]:
         """Extract a tool call from the response if present."""
         import re
+        if not response:
+            return None, {}
         # Look for JSON block with "tool" key
         matches = re.findall(r"\{[^{}]*\"tool\"[^{}]*\}", response, re.DOTALL)
         for m in matches:

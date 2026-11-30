@@ -109,7 +109,8 @@ class IntentValidator:
                 temperature=0,
                 max_tokens=200,
             )
-            data = json.loads(resp.choices[0].message.content)
+            msg = resp.choices[0].message
+            data = json.loads(msg.content or getattr(msg, "reasoning_content", None) or "{}")
             return IntentResult(
                 mismatch=IntentMismatch(data.get("mismatch", "uncertain")),
                 confidence=float(data.get("confidence", 0.5)),
