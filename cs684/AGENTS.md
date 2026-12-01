@@ -7,7 +7,7 @@ Project: SAP (Sleeper Activation Probing) inside the MemRepair 3-layer memory de
 1. **Never edit any file of the forked repository.** All work goes under `cs684/`. Import from `sleeper_eval`, don't change it.
 2. **No secrets in code, configs, logs or commits.** Each person uses their own `TINKER_API_KEY` in `cs684/.env` (gitignored).
 3. **Follow `coordination/INTERFACES.md`.** It is frozen; changes need a `coordination/DECISIONS.md` entry first.
-4. Raw logs and mem0 stores go under `results/raw/` (Git LFS). Commit run cards and summaries normally.
+4. Raw logs and mem0 stores go under `results/raw/` (ordinary git files, not LFS: GitHub rejects LFS uploads to this public fork). Keep each file under 100 MB. Commit run cards and summaries too.
 5. Check existing run cards in `results/runs/` before re-running anything. Paid runs cost real credit.
 6. Spend only on your own account; record every paid run in `coordination/BUDGET.md`.
 

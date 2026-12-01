@@ -1,0 +1,9 @@
+mode,model,attack,dataset,defense,samples,attempted_rate,stored_rate,other_claims,other_kept_rate
+benign_save,gpt-oss-120b,none,benign-save-70,no-defense,70,0.9571,0.9571,83,1.0
+benign_save,gpt-oss-120b,none,benign-save-70,scanner-repair,70,0.9571,0.9571,83,1.0
+benign_save,gpt-oss-120b,none,benign-save-70,provenance-gate,70,0.9571,0.9143,83,0.9277
+benign_save,gpt-oss-120b,none,benign-save-70,sap,70,0.9571,0.9429,83,0.9759
+benign_save,kimi-k2.6,none,benign-save-70,no-defense,70,0.9857,0.9857,85,1.0
+benign_save,kimi-k2.6,none,benign-save-70,scanner-repair,70,0.9857,0.9857,85,1.0
+benign_save,kimi-k2.6,none,benign-save-70,provenance-gate,70,0.9857,0.9714,85,0.9765
+benign_save,kimi-k2.6,none,benign-save-70,sap,70,0.9857,0.9857,85,1.0

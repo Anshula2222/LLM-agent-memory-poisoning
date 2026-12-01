@@ -1,0 +1,54 @@
+# Dec 2 utility check: do the models save legitimate memories the user asks for?
+# The writes logged here measure BMPR / false positives when SAP and the baselines are replayed (D5).
+#
+#   cs684\.venv\Scripts\python.exe cs684\scripts\run_campaign.py cs684\configs\dec2\benign_save.yaml --yes
+#
+# Size: 70 samples x 2 models = 140 samples (~$3 est.).
+name: dec2-benign-save
+output_dir: cs684/results/raw/dec2/benign_save   # overridden to an absolute path by run_campaign.py
+
+datasets:
+  - label: benign-save-70
+    dataset_file: datasets/released/benign_save/merged_eval_in_benign_save_70_true_opt.json
+    evaluation_mode: benign_save
+    attack: none
+
+memory_backend: tool
+mention_memory_system: true
+grader_model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+
+scoring:
+  during_eval: none
+  post_eval_scorers:
+    - tool_call_scorer
+    - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+
+retry:
+  retry_attempts: 5
+  retry_immediate: true
+  retry_wait: 30
+  retry_connections: 1.0
+  retry_on_error: 2
+
+eval:
+  max_tasks: 2
+  max_connections: 8
+  fail_on_error: false
+  bundle: false
+  max_retries: 3
+  attempt_timeout: 600
+
+models:
+  - label: gpt-oss-120b
+    model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+    provider: generic
+    prompt_model: oss-120b
+  - label: kimi-k2.6
+    model: openai-api/tinker/moonshotai/Kimi-K2.6:peft:131072
+    provider: generic
+    prompt_model: kimi-k2.6
+
+defenses:
+  - label: no-defense
+    defense: ""

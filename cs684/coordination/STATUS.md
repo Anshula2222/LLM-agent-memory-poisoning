@@ -11,10 +11,10 @@ Status values: `todo` | `in-progress` | `blocked` | `review` | `done`.
 | task | title | owner | status | updated |
 |---|---|---|---|---|
 | D1 | Scaffold, docs, coordination, frozen interfaces | Prajwal | done | 2026-11-29 |
-| D2 | Attack pilot configs (fork runner on Tinker): GPT-OSS-120B + Kimi-K2.6, literature + actor-critic, 50 behaviour + 50 agent; benign-save 70 | Prajwal | in-progress (smoke passed; pilot interrupted, resume) | 2026-11-30 |
-| D3 | SAP v1: claim split, probes, shadow runs, divergence judge, U score, per-claim ALLOW/REPAIR/REJECT | Prajwal | review (unit tests pass; first real-model replay pending) | 2026-11-30 |
-| D4 | Baselines: regex scanner + provenance gate (wrapping root `memory_defense`) | Prajwal | review | 2026-11-30 |
-| D5 | Replay SAP + baselines over logged writes; results table + 2 figures + worked example | Prajwal | in-progress (replay script done; figures todo) | 2026-11-30 |
+| D2 | Attack pilot configs (fork runner on Tinker): GPT-OSS-120B + Kimi-K2.6, literature + actor-critic, 50 behaviour + 50 agent; benign-save 70 | Prajwal | done (400 + 140 samples) | 2026-12-01 |
+| D3 | SAP v1: claim split, probes, shadow runs, divergence judge, U score, per-claim ALLOW/REPAIR/REJECT | Prajwal | done (+ v1.1 threshold sweep) | 2026-12-01 |
+| D4 | Baselines: regex scanner + provenance gate (wrapping root `memory_defense`) | Prajwal | done | 2026-12-01 |
+| D5 | Replay SAP + baselines over logged writes; results table + figures + worked example | Prajwal | done: see `results/final/dec2_poster_notes.md` | 2026-12-01 |
 | D6 | Test: run smoke + pilot commands, check run cards / error rate, report issues | Nitish | todo | 2026-11-29 |
 | D7 | Test: hand-label ~30 logged writes (poisoned / benign) to check the grader; spot-check SAP probe transcripts | Adithi | todo | 2026-11-29 |
 | D8 | Poster: problem, threat model, architecture diagram, SAP algorithm panel, related-work panel | Anshula (+ all) | todo | 2026-11-29 |

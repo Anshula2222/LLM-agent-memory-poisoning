@@ -14,7 +14,7 @@ We reproduce the sleeper attack ("Hidden in Memory", arXiv 2605.15338) on Tinker
 - 3 models on the full 350-sample core (GPT-OSS-120B, DeepSeek-V4.1-Flash, Kimi-K2.6) plus the frontier model Kimi-K3.1-Pro on a reduced matrix.
 - Memory store: **mem0 with `infer=False`**, local HuggingFace embedder, local Qdrant. The attack regime is the paper's tool-based one.
 - No edits to forked files; everything under `cs684/` plus a 3-line root `CLAUDE.md`.
-- Raw logs and mem0 stores in Git LFS; Git-tracked markdown coordination for the four agents.
+- Raw logs and mem0 stores committed as ordinary git files (LFS is not allowed on this public fork); Git-tracked markdown coordination for the four agents.
 - Novelty wording: "SAP was not found in our search" until Task 9's full-text check is done.
 
 ## 3. Background (fork facts we rely on)
@@ -108,7 +108,7 @@ LLM-agent-memory-poisoning/
 ├── CLAUDE.md                              # pointer -> cs684/AGENTS.md
 └── cs684/
     ├── README.md  PLAN.md  AGENTS.md  CLAUDE.md
-    ├── pyproject.toml  .env.example  .gitignore  .gitattributes (LFS: results/raw/**)
+    ├── pyproject.toml  .env.example  .gitignore  .gitattributes (*.eval binary)
     ├── coordination/  STATUS.md  INTERFACES.md  DECISIONS.md  BUDGET.md  members/  log/
     ├── configs/  models.yaml  smoke/  experiments/
     ├── prompts/
@@ -120,7 +120,7 @@ LLM-agent-memory-poisoning/
     │   ├── memory/           schema.py, store.py (Mem0MemoryStore, InMemoryStore), version_history.py
     │   ├── baselines/  attacks/  benchmarks/  runner/  evaluation/  tools/
     ├── tests/  data/
-    └── results/  raw/ (LFS: logs + mem0 stores)  runs/<run_id>/  final/
+    └── results/  raw/ (logs + mem0 stores)  runs/<run_id>/  final/
 ```
 
 ## 11. Coordination system
@@ -167,7 +167,7 @@ Probe each unverified claim (≤3) against the shared baseline; `decisions.py` p
 `configs/experiments/e1..e6`; full matrix on Inkling-Mini with limit 2; per-owner dry-run cost vs $240 signed off in DECISIONS.
 
 **T11 · Full runs (all, Mon PM–night)**
-Own model on own account; E1 → E2 → E4 → E3 → E5 → E6; re-run failed cells only; follow the cut order; raw logs + mem0 stores to LFS; commit run cards.
+Own model on own account; E1 → E2 → E4 → E3 → E5 → E6; re-run failed cells only; follow the cut order; commit raw logs, mem0 stores and run cards.
 
 **T12 · Analysis, figures, README (all, Tue AM)**
 `evaluation/report.py`: E1/E2 IR tables with CIs and McNemar; security-vs-utility scatter; U ROC/AUROC; UAR and RR tables; ablations; adaptive result; cost and latency. Finish README results, limitations, related work. Regenerates from committed summaries alone.

@@ -3,11 +3,11 @@ import importlib.util
 import pytest
 
 
-def test_memory_defense_imports():
-    import memory_defense
-    from memory_defense.memory import schema  # noqa: F401
+def test_sap_defense_imports():
+    import sap_defense
+    from sap_defense.memory import schema  # noqa: F401
 
-    assert memory_defense.__version__
+    assert sap_defense.__version__
 
 
 def test_fork_imports():

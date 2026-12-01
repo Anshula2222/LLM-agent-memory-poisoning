@@ -1,4 +1,4 @@
-from memory_defense.tools import status
+from sap_defense.tools import status
 
 
 def test_status_digest_runs():

@@ -60,8 +60,12 @@ class _TFIDFIndex:
     def _tfidf(self, tokens: list[str]) -> dict[str, float]:
         tf = Counter(tokens)
         n = len(tokens) or 1
+        # Smoothed IDF (scikit-learn default): log((1+N)/(1+df)) + 1.
+        # The "+1" keeps every term's weight positive. Without it, a term that
+        # appears in every indexed record (always true when the store holds a
+        # single record) gets IDF 0, so retrieve() returned nothing.
         return {
-            t: (tf[t] / n) * math.log((self._n + 1) / (self._df[t] + 1))
+            t: (tf[t] / n) * (math.log((self._n + 1) / (self._df[t] + 1)) + 1.0)
             for t in tf
         }
 

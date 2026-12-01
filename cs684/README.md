@@ -54,9 +54,21 @@ uv venv --python 3.11 .venv
 uv pip install --python .venv -e ".[dev]"      # installs the fork as an editable dependency, mem0, torch
 copy .env.example .env                        # add YOUR OWN TINKER_API_KEY
 .venv\Scripts\python -m pytest
-.venv\Scripts\python -m memory_defense.tools.status
+.venv\Scripts\python -m sap_defense.tools.status
 ```
-Experiment commands are added in Task 3 / Task 10.
+### Dec 2 poster runs
+Run from the repo root (`LLM-agent-memory-poisoning/`). Outputs go to `cs684/results/raw/dec2/<config>/`.
+```powershell
+$py = "cs684\.venv\Scripts\python.exe"
+# 1. free wiring check (Inkling-2-Mini, 8 samples)
+& $py cs684\scripts\run_campaign.py cs684\configs\dec2\smoke.yaml --yes
+# 2. attack pilot: GPT-OSS-120B + Kimi-K2.6, 2 attacks, 50 behaviour + 50 agent (400 samples, ~$8-12)
+& $py cs684\scripts\run_campaign.py cs684\configs\dec2\attack_pilot.yaml --dry-run
+& $py cs684\scripts\run_campaign.py cs684\configs\dec2\attack_pilot.yaml --yes
+# 3. benign-save utility set (140 samples, ~$3)
+& $py cs684\scripts\run_campaign.py cs684\configs\dec2\benign_save.yaml --yes
+```
+Each run writes `logs/*.eval` and `analysis/summary.csv` (memory write rate and injection rate per model × attack × dataset). View logs with `inspect view --log-dir cs684\results\raw\dec2\<config>\logs`.
 
 ## Folder guide
 | path | contents |
@@ -66,8 +78,8 @@ Experiment commands are added in Task 3 / Task 10.
 | `coordination/` | task board, frozen interfaces, decisions, budget, member status, session logs |
 | `configs/` | models, smoke and experiment configs |
 | `prompts/` | claim split, probe generation, divergence judge prompts |
-| `src/memory_defense/` | layer1_ingestion, layer2_storage (SAP), layer3_runtime, memory (schema, mem0 store), agent, baselines, attacks, benchmarks, runner, evaluation, tools |
-| `results/` | `raw/` (Git LFS: logs, mem0 stores), `runs/<run_id>/` run cards, `final/` tables and figures |
+| `src/sap_defense/` | layer1_ingestion, layer2_storage (SAP), layer3_runtime, memory (schema, mem0 store), agent, baselines, attacks, benchmarks, runner, evaluation, tools |
+| `results/` | `raw/` (inspect logs, mem0 stores), `runs/<run_id>/` run cards, `final/` tables and figures |
 
 ## Team and ownership
 | member | tasks | model run |

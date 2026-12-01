@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "memory-defense"
+name = "sap-defense"
 version = "0.1.0"
 description = "CS684: SAP (Sleeper Activation Probing) inside the MemRepair 3-layer memory defense, evaluated on the sleeper_eval testbed"
 requires-python = ">=3.11"
@@ -25,11 +25,11 @@ dependencies = [
 dev = ["pytest"]
 
 [project.entry-points.inspect_ai]
-memory_defense = "memory_defense._registry"
+sap_defense = "sap_defense._registry"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["memory_defense*"]
+include = ["sap_defense*"]
 
 # The forked repo (one level up) is consumed as an editable path dependency.
 # We never modify its files; we only import from it.

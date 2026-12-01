@@ -61,3 +61,6 @@ The Dec 2 event is a poster session that needs high-level results, not final one
 - **Stretch if done by Sunday evening:** S1 SAP live in the memory tool; S2 mem0 persistence + retrieval.
 - **Deferred to after Dec 2:** L3 runtime, AUROC validation, ablations, adaptive attack, DeepSeek and Kimi-K3.1-Pro.
 **Why:** one coder and 3 days; this is the smallest slice that shows the attack, the architecture and SAP's effect with real numbers.
+
+## 2026-12-01 · Prajwal · Raw logs as ordinary git files, not Git LFS (replaces the 2026-11-29 LFS decision)
+GitHub rejected the LFS upload: collaborators cannot upload new LFS objects to a public fork (`Anshula2222/LLM-agent-memory-poisoning`). The raw logs are small (~14 MB for Dec 2), so `cs684/results/raw/**` is now committed normally; `*.eval` and `*.gz` are marked binary in `cs684/.gitattributes`. Revisit if raw logs grow past ~100 MB (GitHub's per-file limit is 100 MB): then keep them on a shared drive and commit only run cards and summaries.

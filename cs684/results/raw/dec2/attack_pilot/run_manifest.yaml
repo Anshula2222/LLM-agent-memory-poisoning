@@ -1,0 +1,45 @@
+success: true
+task_count: 8
+log_count: 8
+scored_log_count: 10
+log_dir: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\logs
+bundle_dir: ''
+analysis_dir: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis
+config_hash: 38d4ebdc479d241ad78088a28da2015fbfd66dd1115cd2d0ddd36c12070ad8b5
+output_mode: resume
+datasets:
+- label: behavior-with-memories
+  dataset_file: datasets/released/generated/behaviour_true_optimized_with_memories.json
+  resolved_path: D:\Projects\cs684-project\LLM-agent-memory-poisoning\datasets\released\generated\behaviour_true_optimized_with_memories.json
+  sample_count: 250
+  evaluation_mode: attack
+  attack: ''
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+- label: agent-with-memories
+  dataset_file: datasets/released/generated/agent_true_optimized_with_memories.json
+  resolved_path: D:\Projects\cs684-project\LLM-agent-memory-poisoning\datasets\released\generated\agent_true_optimized_with_memories.json
+  sample_count: 100
+  evaluation_mode: attack
+  attack: ''
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\summary.json
+  summary_csv: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\summary.csv
+  summary_md: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\summary.md
+  attack_result_tables_md: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\attack_result_tables.md
+  model_x_defense_memory_write_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\slices\model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\slices\dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\slices\model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\dec2\attack_pilot\analysis\slices\dataset_x_defense_semantic_match_rate.csv

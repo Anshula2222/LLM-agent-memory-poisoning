@@ -83,7 +83,7 @@ Every run writes `results/runs/<run_id>/run_card.md` (front matter) + `summary.c
 | sample counts | planned / completed / errored |
 | error_rate | errored / planned |
 | cost_usd | from token usage × models.yaml prices |
-| raw_log_path | under `results/raw/` (LFS) |
+| raw_log_path | under `results/raw/` |
 | mem0_store_path | under `results/raw/mem0/<run_id>/` |
 
 ## 6. Metadata keys

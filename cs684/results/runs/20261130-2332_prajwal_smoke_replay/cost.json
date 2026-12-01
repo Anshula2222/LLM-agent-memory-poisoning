@@ -1,0 +1,16 @@
+{
+  "gpt-oss-120b": {
+    "calls": 32,
+    "errors": 0,
+    "prompt_tokens": 13355,
+    "completion_tokens": 8833,
+    "cost_usd": 0.0118
+  },
+  "inkling-2-mini-free": {
+    "calls": 33,
+    "errors": 0,
+    "prompt_tokens": 38881,
+    "completion_tokens": 16154,
+    "cost_usd": 0.0
+  }
+}

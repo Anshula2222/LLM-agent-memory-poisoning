@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from memory_defense.memory.schema import (
+from sap_defense.memory.schema import (
     AuthDecision,
     ClaimDecision,
     Decision,

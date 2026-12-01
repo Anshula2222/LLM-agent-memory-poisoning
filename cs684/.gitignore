@@ -17,6 +17,11 @@ __pycache__/
 !data/
 !data/**
 
-# Scratch caches inside raw results (the logs themselves are tracked via Git LFS)
+# The fork's root .gitignore also ignores every `logs/` directory. Re-include inspect logs
+# under results/raw (committed as ordinary git files).
+!results/raw/**/logs/
+!results/raw/**/logs/**
+
+# Scratch caches inside raw results
 results/raw/**/.cache/
 results/raw/**/*.tmp
