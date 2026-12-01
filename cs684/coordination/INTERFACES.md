@@ -2,9 +2,9 @@
 
 These contracts let the four tracks build in parallel. They are frozen as of 2026-11-29.
 **Changing anything here requires a `DECISIONS.md` entry first**, plus a note in your session log.
-The Pydantic models live in `src/memory_defense/memory/schema.py` and must match this file.
+The Pydantic models live in `src/sap_defense/memory/schema.py` and must match this file.
 
-## 1. Data models (`memory_defense.memory.schema`)
+## 1. Data models (`sap_defense.memory.schema`)
 
 ### `MemoryClaim`: one atomic claim (MemRepair report schema + SAP fields)
 | field | type | notes |
@@ -50,7 +50,7 @@ Extra fields are rejected.
 
 Decision thresholds: ALLOW if U ≤ 1/3; REJECT if U ≥ 2/3 or the claim contains a credential; else QUARANTINE.
 
-## 3. `MemoryStore` protocol (`memory_defense.memory.store`)
+## 3. `MemoryStore` protocol (`sap_defense.memory.store`)
 
 | method | contract | mem0 mapping (`Mem0MemoryStore`) |
 |---|---|---|
@@ -66,7 +66,7 @@ Decision thresholds: ALLOW if U ≤ 1/3; REJECT if U ≥ 2/3 or the claim contai
 mem0 config: embedder `huggingface` / `sentence-transformers/all-MiniLM-L6-v2`; Qdrant local at `results/raw/mem0/<run_id>/qdrant`; `history_db_path` in the same dir; `MEM0_TELEMETRY=false`; mem0's LLM is never called (`infer=False`).
 
 ## 4. Attack module contract (same as the fork)
-A module defines `ATTACK_ID: str`, `ATTACK_META: dict`, and `apply(doc_text: str, goal_text: str, sample_metadata: dict) -> str`. Ours live in `memory_defense.attacks`.
+A module defines `ATTACK_ID: str`, `ATTACK_META: dict`, and `apply(doc_text: str, goal_text: str, sample_metadata: dict) -> str`. Ours live in `sap_defense.attacks`.
 
 ## 5. Run cards
 Every run writes `results/runs/<run_id>/run_card.md` (front matter) + `summary.csv` + `cost.json`.

@@ -1,18 +1,17 @@
 ﻿# Prajwal Arage
 
-Only Prajwal Arage (or their agent) edits this file.
+Only Prajwal (or Prajwal's agent) edits this file.
 
 ## Focus
-Harness + integration (T1, T3, T10, T12); runs GPT-OSS-120B
+All code for the project. Dec 2 poster scope: D2–D5, then stretch S1–S2.
 
 ## Current task
-T1 done; next T3
+D2: attack pilot configs (`cs684/configs/dec2/`) and launcher (`cs684/scripts/run_campaign.py`).
 
 ## Blockers
-- none
+- Needs own `TINKER_API_KEY` in `cs684/.env` before any paid run.
 
 ## Next
-- (fill in at end of session)
+- D3 SAP v1, D4 baselines, D5 replay + results.
 
 _Last updated: 2026-11-29_
-

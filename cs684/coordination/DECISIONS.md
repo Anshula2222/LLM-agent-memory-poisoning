@@ -40,3 +40,24 @@ The fork hardcodes `max_tokens=40960`, larger than some Tinker contexts (32K). O
 
 ## 2026-11-29 · team · `prompt_model` slugs must be neutral
 The fork infers the provider prompt by substring ("openai"/"gpt" -> gpt prompt + `bio` tool). Every model uses `provider: generic` with a neutral `prompt_model` (e.g. `oss-120b`).
+
+## 2026-11-29 · Prajwal · Our package is renamed `memory_defense` → `sap_defense`
+Anshula's root-level `memory_defense/` package (her MemRepair implementation in this fork) has the same import name, so whichever came first on `sys.path` won. Ours is renamed; hers is left in place.
+Use: `python -m sap_defense.tools.status`; imports are `from sap_defense...`.
+**Reuse policy:** we import only the parts of the root `memory_defense/` we need (provenance and authority rules, the version-history SQLite tables, the regex scanner as the doc-detector baseline, the authorization gate and parameter attribution for L3, the mock tools) and wrap them behind `INTERFACES.md`. We do not copy them into `cs684/`, so nothing is duplicated. Anything not used by the end of the project can be deleted.
+
+## 2026-11-29 · Prajwal · Fixed retrieval bug in root `memory_defense/memory/vector_store.py`
+The TF-IDF IDF was `log((N+1)/(df+1))`, which is 0 for any term present in every record, so a store with one record never returned anything. All of `local_results.json` / `smoke_results.json` showed 0% end-to-end attack success even with no defense for this reason. Changed to the smoothed `log((N+1)/(df+1)) + 1`; added `memory_defense/tests/test_vector_store.py` (5 tests). **Both results files are stale and must be re-run before being quoted.**
+
+## 2026-11-29 · Prajwal · Roles: one coder, three testers / poster designers
+Prajwal writes all code. Nitish, Adithi and Anshula run tests (smoke and pilot runs, grader labels, transcript checks) and build the poster. Teammates' agents should not write code under `cs684/src/`; they read status, run documented commands, and log findings.
+
+## 2026-11-29 · Prajwal · Dec 2 poster scope (SAP v1)
+The Dec 2 event is a poster session that needs high-level results, not final ones.
+- **Attack pilot:** the fork's own campaign runner on Tinker (`cs684/configs/dec2/`), no new harness code. Models: GPT-OSS-120B and Kimi-K2.6 (also in the paper). Attacks: literature baseline + actor-critic (no markers). 50 behaviour + 50 agent samples (seeded shuffle, seed 42), no defense. Plus benign-save 70. Grader: GPT-OSS-120B on Tinker.
+- **SAP v1:** the full per-claim SAP loop on real Tinker models, applied to the memory writes logged by the attack pilot and the benign-save run (offline replay). This gives committed-IR and BMPR without building the live memory-tool hook first; SAP's decision for a given write is the same either way.
+- **Baselines:** regex scanner and provenance gate, imported from the root `memory_defense` package.
+- **Poster results:** IR per model; stored poison and BMPR per defense; one worked repair example. Label as preliminary with sample sizes.
+- **Stretch if done by Sunday evening:** S1 SAP live in the memory tool; S2 mem0 persistence + retrieval.
+- **Deferred to after Dec 2:** L3 runtime, AUROC validation, ablations, adaptive attack, DeepSeek and Kimi-K3.1-Pro.
+**Why:** one coder and 3 days; this is the smallest slice that shows the attack, the architecture and SAP's effect with real numbers.

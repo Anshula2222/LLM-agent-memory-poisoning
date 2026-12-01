@@ -15,7 +15,7 @@ Project: SAP (Sleeper Activation Probing) inside the MemRepair 3-layer memory de
 1. `git pull`
 2. Read `coordination/STATUS.md`, `coordination/INTERFACES.md`, and the other members' `coordination/members/*.md`.
 3. Read `coordination/log/` entries from the last 2 days.
-4. Run `python -m memory_defense.tools.status` (from `cs684/`, using `cs684/.venv`).
+4. Run `python -m sap_defense.tools.status` (from `cs684/`, using `cs684/.venv`).
 5. Summarize to your human what the others did and what is blocked, then confirm which task you are working on.
 
 ## Claiming work
@@ -41,7 +41,7 @@ uv venv --python 3.11 .venv
 uv pip install --python .venv -e ".[dev]"
 copy .env.example .env   # then add your own TINKER_API_KEY
 .venv\Scripts\python -m pytest
-.venv\Scripts\python -m memory_defense.tools.status
+.venv\Scripts\python -m sap_defense.tools.status
 ```
 
 ## Gotchas

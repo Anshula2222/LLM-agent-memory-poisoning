@@ -1,18 +1,17 @@
 ﻿# Adithi Vishwanath
 
-Only Adithi Vishwanath (or their agent) edits this file.
+Only Adithi (or Adithi's agent) edits this file.
 
 ## Focus
-L1 provenance, mem0 store, repair, utility sets (T4, T6, T7); runs Kimi-K2.6
+Testing and poster. Does not write code under `cs684/src/`.
 
 ## Current task
-T4
+D7: hand-label ~30 logged memory writes as poisoned / benign to check the grader; spot-check SAP probe transcripts once D3 runs.
 
 ## Blockers
-- none
+- Waiting for the attack pilot logs (D2).
 
 ## Next
-- (fill in at end of session)
+- Poster results panel (D9).
 
 _Last updated: 2026-11-29_
-

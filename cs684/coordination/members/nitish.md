@@ -1,18 +1,17 @@
 ﻿# Nitish Rathore
 
-Only Nitish Rathore (or their agent) edits this file.
+Only Nitish (or Nitish's agent) edits this file.
 
 ## Focus
-SAP core (T2, T5, T6); runs DeepSeek-V4.1-Flash
+Testing and poster. Does not write code under `cs684/src/`.
 
 ## Current task
-T2 (model probe + mem0 smoke)
+D6: run the smoke and pilot commands from `cs684/README.md` once Prajwal marks them ready; check each run card (sample counts, error rate < 5%); report problems in a log file.
 
 ## Blockers
-- none
+- Waiting for D2 configs.
 
 ## Next
-- (fill in at end of session)
+- Help with poster results panel (D9).
 
 _Last updated: 2026-11-29_
-

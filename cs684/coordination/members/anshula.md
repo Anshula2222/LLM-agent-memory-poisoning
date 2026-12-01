@@ -1,18 +1,20 @@
 ﻿# Anshula Aithal
 
-Only Anshula Aithal (or their agent) edits this file.
+Only Anshula (or Anshula's agent) edits this file.
 
 ## Focus
-Runtime, L3, AUROC, adaptive attack, literature (T8, T9); runs Kimi-K3.1-Pro + E3
+Poster lead. Does not write code under `cs684/src/`. Owner of the root `memory_defense/` package (Prajwal wraps parts of it as baselines).
 
 ## Current task
-T8, T9
+D8: poster panels for problem, threat model, architecture diagram (see `cs684/PLAN.md` §4), SAP algorithm (§5) and related work (`cs684/README.md`).
 
 ## Blockers
 - none
 
+## Notes
+- `local_results.json` / `smoke_results.json` are stale (retrieval bug fixed 2026-11-29); don't put them on the poster.
+
 ## Next
-- (fill in at end of session)
+- Results panel (D9).
 
 _Last updated: 2026-11-29_
-

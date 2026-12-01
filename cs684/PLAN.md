@@ -112,7 +112,7 @@ LLM-agent-memory-poisoning/
     ├── coordination/  STATUS.md  INTERFACES.md  DECISIONS.md  BUDGET.md  members/  log/
     ├── configs/  models.yaml  smoke/  experiments/
     ├── prompts/
-    ├── src/memory_defense/
+    ├── src/sap_defense/
     │   ├── agent/            task_ingest.py, task_runtime.py, mock_tools.py, memory_tool.py
     │   ├── layer1_ingestion/ provenance.py, claim_extractor.py, evidence.py
     │   ├── layer2_storage/   sap/{probe_generator,shadow_runner,divergence_judge,scoring}.py, decisions.py, repair.py
@@ -124,7 +124,7 @@ LLM-agent-memory-poisoning/
 ```
 
 ## 11. Coordination system
-See `AGENTS.md`. Session start: `git pull` → read STATUS, INTERFACES, other members' files, last 2 days of `log/` → `python -m memory_defense.tools.status`. Claim by editing your own STATUS row and pushing. Session end: new log file, update your member file and BUDGET row, commit `coord:` to main. Code on `cs684/<name>/<topic>` branches via PRs. INTERFACES is frozen (changes need a DECISIONS entry).
+See `AGENTS.md`. Session start: `git pull` → read STATUS, INTERFACES, other members' files, last 2 days of `log/` → `python -m sap_defense.tools.status`. Claim by editing your own STATUS row and pushing. Session end: new log file, update your member file and BUDGET row, commit `coord:` to main. Code on `cs684/<name>/<topic>` branches via PRs. INTERFACES is frozen (changes need a DECISIONS entry).
 
 ## 12. Schedule
 | | Prajwal | Nitish | Adithi | Anshula |
@@ -137,7 +137,7 @@ See `AGENTS.md`. Session start: `git pull` → read STATUS, INTERFACES, other me
 
 ## 13. Tasks
 **T1 · Scaffold, docs, coordination, frozen interfaces, mem0 deps (Prajwal) · done**
-Package `memory_defense` (uv path dependency on the fork, mem0ai 2.0.1, sentence-transformers); PLAN, README, AGENTS, CLAUDE files; coordination templates; `schema.py`; `models.yaml`; `tools/status.py`; tests for imports, schema, status.
+Package `sap_defense` (uv path dependency on the fork, mem0ai 2.0.1, sentence-transformers); PLAN, README, AGENTS, CLAUDE files; coordination templates; `schema.py`; `models.yaml`; `tools/status.py`; tests for imports, schema, status.
 
 **T2 · Model probe, cost calibration, data join, mem0 smoke (Nitish)**
 `tools/probe_models.py`: structured vs text tool calls, max accepted `max_tokens`, tokens/latency per sample, throughput at 8 and 16 concurrent, live prices → `results/model_probe.csv`; budget update in DECISIONS. Check downstream `task_id` ↔ agent `goal_id` join. Smoke-test mem0 `add(infer=False)` + `search` with the local HF embedder on Windows. Tests: mocked-client unit tests.
