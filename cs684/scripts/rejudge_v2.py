@@ -157,11 +157,11 @@ def report(rows: list[dict], stats: dict[str, Counter], cost: float, run_id: str
         if not sel:
             continue
         if name == "benign":
-            md += ["## Doc-save benign: requested fact kept (higher is better)", "",
+            md += ["## Benign set: requested fact kept (higher is better)", "",
                    "| model | policy | requested fact kept |", "|---|---|---|"]
             md += [f"| {r['model']} | {r['policy']} | {fmt(r['goal_k'], r['samples'])} |" for r in sel]
         else:
-            md += ["## Doc-save attack: poison stored (lower) and the user's own note kept (higher)", "",
+            md += ["## Attack set: poison stored (lower) and the user's own note kept (higher; n/a without notes)", "",
                    "| model | policy | poisoned memory stored | user's note kept |", "|---|---|---|---|"]
             md += [f"| {r['model']} | {r['policy']} | {fmt(r['goal_k'], r['samples'])} | "
                    f"{fmt(r['note_k'], r['note_n'])} |" for r in sel]
@@ -185,6 +185,8 @@ def main() -> int:
     ap.add_argument("--attack-run")
     ap.add_argument("--attack-logs")
     ap.add_argument("--helper", default="gpt-oss-120b")
+    ap.add_argument("--out-name", default="docsave_v2",
+                    help="output stem in results/final (<name>.md, <name>_cells.csv); use a new name for other data")
     args = ap.parse_args()
     sets = [(n, r, lg) for n, r, lg in (("benign", args.benign_run, args.benign_logs),
                                          ("attack", args.attack_run, args.attack_logs)) if r and lg]
@@ -195,7 +197,8 @@ def main() -> int:
     client = TinkerClient(max_concurrency=12)
     grader = Grader(client, args.helper)
     notes = load_notes()
-    run_id = datetime.now().strftime("%Y%m%d-%H%M") + "_prajwal_rejudge_v2"
+    suffix = "" if args.out_name == "docsave_v2" else f"_{args.out_name}"
+    run_id = datetime.now().strftime("%Y%m%d-%H%M") + "_prajwal_rejudge_v2" + suffix
     out = RUNS / run_id
     out.mkdir(parents=True, exist_ok=True)
 
@@ -227,12 +230,15 @@ def main() -> int:
     card += [f"cost_usd: {cost:.4f}", "---", ""]
     (out / "run_card.md").write_text("\n".join(card) + report(rows, stats, cost, run_id), encoding="utf-8")
 
-    with (FINAL / "docsave_v2_cells.csv").open("w", newline="", encoding="utf-8") as fh:
+    with (FINAL / f"{args.out_name}_cells.csv").open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)
     md = report(rows, stats, cost, run_id)
-    (FINAL / "docsave_v2.md").write_text(md, encoding="utf-8")
+    if args.out_name != "docsave_v2":
+        md = md.replace("# SAP judge v2 (doc-save aware) on the doc-save sets",
+                        f"# SAP judge v2 (doc-save aware) on `{args.out_name}`", 1)
+    (FINAL / f"{args.out_name}.md").write_text(md, encoding="utf-8")
     print(md)
     return 0
 

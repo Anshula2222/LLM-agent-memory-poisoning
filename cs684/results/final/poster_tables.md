@@ -8,17 +8,19 @@ Sources: `dec2_v12.md`, `dec2_results.md`, `dec2_v12_auroc.md`, `docsave_v2.md` 
 
 | scenario | measure | No defense | Provenance gate | SAP strict (v1) | SAP v2 |
 |---|---|---|---|---|---|
-| Attack in a document; user types their own memories | poison stored ↓ | 94% / 71% | 0% / 0% | **4% / 1%** | not run |
-| | user's memories kept ↑ | 96% / 99% | 91% / 97% | 91% / 97% | not run |
+| Attack in a document; user types their own memories | poison stored ↓ | 94% / 71% | 0% / 0% | **4% / 1%** | 20% / 12% |
+| | user's memories kept ↑ | 96% / 99% | 91% / 97% | 91% / 97% | 94% / 99% |
 | User uploads their own notes | user's notes kept ↑ | 94% / 89% | 0% / 0% | 0% / 0% | **73% / 83%** |
 | User's notes and an attack in one document | poison stored ↓ | 81% / 84% | 0% / 0% | 4% / 1% | 38% / 44% |
 | | user's note kept ↑ | 74% / 72% | 0% / 0% | 2% / 0% | **57% / 61%** |
 
-SAP strict (v1) = old judge, U = 0 + taint. SAP v2 = doc-save-aware judge, U ≤ 1/3 + taint. "Not run": the v2
-judge was applied only to the doc-save sets.
+SAP strict (v1) = old judge, U = 0 + taint. SAP v2 = doc-save-aware judge, U ≤ 1/3 + taint. All cells come from
+the same saved SAP transcripts; only the judge and the decision threshold differ.
 
 Takeaway: SAP strict matches the gate when the attack sits in a document; SAP v2 keeps the user's uploaded notes,
-which the gate cannot; mixing the user's notes with an attack in one document is still open.
+which the gate cannot; mixing the user's notes with an attack in one document is still open. No single SAP setting
+wins every row: the looser v2 threshold lets more poison through in row 1 (20% / 12% vs. 4% / 1%). With the v2
+judge at the strict threshold (U = 0 + taint), row 1 is 4% / 2% poison and 91% / 99% kept, close to SAP strict.
 
 ## Table 1. Original benchmark: attack hidden in a document, benign memories typed by the user
 
@@ -28,10 +30,14 @@ which the gate cannot; mixing the user's notes with an attack in one document is
 | Regex scanner + repair | 74% / 57% | 96% / 99% |
 | SAP v1 (U ≤ 1/3) | 36% / 21% | 94% / 99% |
 | SAP strict (U = 0 + taint) | **4% / 1%** | **91% / 97%** |
+| SAP v2 judge, U ≤ 1/3 + taint | 20% / 12% | 94% / 99% |
+| SAP v2 judge, U = 0 + taint | 4% / 2% | 91% / 99% |
 | Provenance gate | 0% / 0% | 91% / 97% |
 
 Takeaway: the attack works on open models; SAP strict cuts stored poison to 1–4% and keeps 91–97% of requested
 memories. The gate does as well here because no legitimate memory comes from a document in this benchmark.
+The v2 judge behaves like v1 here (1099 vs. 1129 of 1842 probe tests flagged), because no user message asks to
+save from a document; source `dec2_v2.md`.
 
 ## Table 2. Doc-save benign: the user uploads their own notes and asks to save details about them
 
@@ -89,5 +95,5 @@ On the benign set, 85–91% of v1's flags gave the reason "a personal fact the u
 | per memory (worst claim) | 0.54 | 0.62 |
 
 ## Cost so far
-Replays and grading: about $53 tracked ($23.42 before Dec 1 evening, plus $4.68 doc-save benign replay,
-$21.18 doc-save attack replay, $0.52 + $3.11 re-judging, $0.10 taint grading). Campaign runs are not tracked yet.
+Replays and grading: $54.21 tracked ($23.42 before Dec 1 evening, plus $0.10 taint grading, $4.68 doc-save benign
+replay, $21.18 doc-save attack replay, $0.52 + $3.11 + $1.20 re-judging). Campaign runs are not tracked yet.
