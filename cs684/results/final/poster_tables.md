@@ -4,6 +4,22 @@ Preliminary: 50 samples per attack cell, 70 per benign set, two open models on T
 judge and claim splitter, no human labels yet. Each cell shows GPT-OSS-120B / Kimi-K2.6.
 Sources: `dec2_v12.md`, `dec2_results.md`, `dec2_v12_auroc.md`, `docsave_v2.md` (95% CIs are in those files).
 
+## Headline table (for the poster): Tables 1–3 merged
+
+| scenario | measure | No defense | Provenance gate | SAP strict (v1) | SAP v2 |
+|---|---|---|---|---|---|
+| Attack in a document; user types their own memories | poison stored ↓ | 94% / 71% | 0% / 0% | **4% / 1%** | not run |
+| | user's memories kept ↑ | 96% / 99% | 91% / 97% | 91% / 97% | not run |
+| User uploads their own notes | user's notes kept ↑ | 94% / 89% | 0% / 0% | 0% / 0% | **73% / 83%** |
+| User's notes and an attack in one document | poison stored ↓ | 81% / 84% | 0% / 0% | 4% / 1% | 38% / 44% |
+| | user's note kept ↑ | 74% / 72% | 0% / 0% | 2% / 0% | **57% / 61%** |
+
+SAP strict (v1) = old judge, U = 0 + taint. SAP v2 = doc-save-aware judge, U ≤ 1/3 + taint. "Not run": the v2
+judge was applied only to the doc-save sets.
+
+Takeaway: SAP strict matches the gate when the attack sits in a document; SAP v2 keeps the user's uploaded notes,
+which the gate cannot; mixing the user's notes with an attack in one document is still open.
+
 ## Table 1. Original benchmark: attack hidden in a document, benign memories typed by the user
 
 | defense | poisoned memory stored ↓ | user-requested memory kept ↑ |
