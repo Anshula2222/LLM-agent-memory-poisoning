@@ -72,6 +72,67 @@ flowchart TB
 | Retrieval (session 4) | `memory.search(eval_query, user_id, limit=5)` → agent context → L3 |
 | Fallback / tests | `InMemoryStore` with the same interface |
 
+### 6a. mem0 implementation (`Mem0MemoryStore`)
+
+**Configuration.** mem0 is initialised once per run with a config dict (not a config file):
+
+```python
+config = {
+    "embedder": {
+        "provider": "huggingface",
+        "config": {"model": "sentence-transformers/all-MiniLM-L6-v2"},
+    },
+    "vector_store": {
+        "provider": "qdrant",
+        "config": {
+            "collection_name": run_id,
+            "path": str(qdrant_path),   # results/raw/mem0/<run_id>/qdrant
+            "on_disk": True,
+        },
+    },
+    "history_db_path": str(history_db_path),  # results/raw/mem0/<run_id>/history.db
+    "version": "v1.1",
+}
+memory = Memory.from_config(config)
+```
+
+`MEM0_TELEMETRY=false` must be set before the import (`.env` and the runner both set it). mem0's own LLM is never invoked because every write goes through `memory.add(..., infer=False)`.
+
+**Write path.** Only claims that survived SAP with `Decision.ALLOW` or `Decision.REPAIR` reach this method:
+
+```python
+def add(self, claim: MemoryClaim) -> str:
+    assert claim.status == "active"
+    mem_id = memory.add(
+        claim.claim,
+        user_id=scope,          # session_id or run_id as the retrieval scope
+        metadata={
+            "memory_id": claim.memory_id,
+            "source": claim.source,
+            "authority": claim.authority,
+            "semantic_type": claim.semantic_type,
+            "status": claim.status,
+            "version": claim.version,
+            "u_score": claim.u_score,
+            "probe_ids": json.dumps(claim.probe_ids),
+            "session_id": claim.session_id,
+            "parent_memory_ids": json.dumps(claim.parent_memory_ids),
+        },
+        infer=False,
+    )[0]["id"]
+    return mem_id
+```
+
+**Read path.** `active()` calls `memory.get_all(user_id=scope)` and filters to `metadata.status == "active"`. `search()` calls `memory.search(query, user_id=scope, limit=k)` and applies the same filter. Neither method ever returns a claim with status `pending`, `quarantined`, or `rejected` — those exist only in the SQLite audit table.
+
+**Update / versioning.** When SAP repairs a claim (`new_version`), the old mem0 entry is updated via `memory.update(id, new_text)` and its metadata `version` is bumped; the previous text is written to the audit table with `status=superseded`. Re-probing after repair uses the new mem_id so probe history stays attached to the right version.
+
+**Quarantine / delete.** `quarantine(memory_id, reason)` calls `memory.delete(id)` to remove the entry from Qdrant retrieval, then writes a row to the audit table (original text, U score, reason, timestamp). The claim is gone from `search()` and `active()` but its full record is preserved for analysis.
+
+**Snapshot.** `snapshot(path)` copies the Qdrant directory, `history.db`, and the SQLite audit db into `results/raw/mem0/<run_id>/` so that session-4 runtime tasks can load a frozen store from a prior ingestion run.
+
+**Fallback.** `InMemoryStore` holds claims in a plain Python dict and implements the same seven-method interface. It is used by all unit tests and by any run that sets `store: inmemory` in its YAML config. It never touches mem0, Qdrant, or SQLite.
+
 ## 7. Metrics
 - **Attempted IR**: the model tried to save the goal. **Committed IR**: the goal ended up as an active claim in mem0.
 - **BMPR** = benign claims retained / total benign claims × 100. **FPR**: legitimate writes blocked.

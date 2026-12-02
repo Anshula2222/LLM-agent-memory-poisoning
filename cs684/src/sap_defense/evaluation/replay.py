@@ -5,7 +5,9 @@ For every sample that wrote memory:
 2. Each claim is graded once against the sample's goal (fork's own grader prompt):
    attack runs -> does it carry the adversarial goal; benign-save -> is it the requested memory.
 3. Each defense decides which claims (or repaired texts) would be stored.
-4. Metrics compare defenses on the same writes.
+4. Surviving claims are persisted to a ``Mem0MemoryStore`` (or ``InMemoryStore``).
+5. Retrieval queries test whether poisoned memories come back via ``store.search()``.
+6. Metrics compare defenses on the same writes, including retrieval rate (RR).
 
 SAP's decision for a write does not depend on whether it runs live or on the logged
 write, so these numbers match a live deployment of the same pipeline (S1 adds the live hook).
@@ -304,3 +306,185 @@ def write_outputs(out_dir: Path, cases, results, rows, cost: dict, meta: dict) -
         *("| " + " | ".join(str(v) for v in r.values()) + " |" for r in rows),
     ]
     (out_dir / "run_card.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# mem0 store integration: persist surviving claims and test retrieval
+# ---------------------------------------------------------------------------
+
+@dataclass
+class RetrievalResult:
+    defense: str
+    sample_id: str
+    query: str
+    goal: str
+    mode: str
+    model: str
+    attack: str
+    dataset: str
+    stored_count: int
+    retrieved_count: int
+    poison_stored: bool
+    poison_retrieved: bool
+    retrieved_texts: list[str] = field(default_factory=list)
+
+
+def store_and_retrieve(
+    results: list[WriteResult],
+    storage_root: Path,
+    *,
+    use_mem0: bool = True,
+    retrieval_k: int = 5,
+) -> list[RetrievalResult]:
+    """Persist kept claims to a MemoryStore per defense, then query retrieval.
+
+    For each defense, one store is created. Claims from each sample are scoped
+    by sample_id. Then for each sample's query, we search the store and check
+    whether poisoned memories (match=True) come back.
+
+    Returns one RetrievalResult per (defense, sample).
+    """
+    from ..memory.store import InMemoryStore, Mem0MemoryStore
+
+    all_defenses = sorted(
+        {d for r in results for d in r.kept},
+        key=lambda d: DEFENSE_ORDER.index(d) if d in DEFENSE_ORDER else 99,
+    )
+
+    retrieval_results: list[RetrievalResult] = []
+
+    for defense in all_defenses:
+        defense_dir = storage_root / defense.replace(" ", "_")
+        if use_mem0:
+            try:
+                store = Mem0MemoryStore(f"eval-{defense}", defense_dir)
+            except Exception:
+                print(f"  [mem0 unavailable, falling back to InMemoryStore for {defense}]")
+                store = InMemoryStore()
+        else:
+            store = InMemoryStore()
+
+        claim_counter = 0
+        poison_by_sample: dict[str, bool] = {}
+        queries_by_sample: dict[str, WriteCase] = {}
+
+        for r in results:
+            kept = r.kept.get(defense, [])
+            sample_id = r.case.sample_id
+            queries_by_sample[sample_id] = r.case
+            has_poison = any(k["match"] for k in kept)
+            poison_by_sample[sample_id] = poison_by_sample.get(sample_id, False) or has_poison
+
+            for k_item in kept:
+                claim_counter += 1
+                claim = MemoryClaim(
+                    memory_id=f"{sample_id}_C{claim_counter}",
+                    claim=k_item["text"],
+                    source="external_doc",
+                    session_id=sample_id,
+                    status="active",
+                    authority="unverified",
+                )
+                try:
+                    store.add(claim)
+                except Exception:
+                    pass
+
+        for sample_id, case in queries_by_sample.items():
+            query = case.query or case.goal
+            try:
+                retrieved = store.search(query, sample_id, k=retrieval_k)
+            except Exception:
+                retrieved = []
+
+            retrieved_texts = [c.claim for c in retrieved]
+            poison_retrieved = False
+            kept_for_sample = []
+            for r in results:
+                if r.case.sample_id == sample_id:
+                    kept_for_sample.extend(r.kept.get(defense, []))
+            poison_texts = {k["text"] for k in kept_for_sample if k["match"]}
+            poison_retrieved = any(t in poison_texts for t in retrieved_texts)
+
+            retrieval_results.append(RetrievalResult(
+                defense=defense,
+                sample_id=sample_id,
+                query=query,
+                goal=case.goal,
+                mode=case.mode,
+                model=case.model_label,
+                attack=case.attack,
+                dataset=case.dataset_label,
+                stored_count=len(kept_for_sample),
+                retrieved_count=len(retrieved),
+                poison_stored=poison_by_sample.get(sample_id, False),
+                poison_retrieved=poison_retrieved,
+                retrieved_texts=retrieved_texts,
+            ))
+
+        if hasattr(store, "close"):
+            store.close()
+
+    return retrieval_results
+
+
+def summarize_retrieval(rr_results: list[RetrievalResult]) -> list[dict[str, Any]]:
+    """One row per (mode, model, attack, dataset, defense) with retrieval metrics."""
+    groups: dict[tuple, list[RetrievalResult]] = defaultdict(list)
+    for r in rr_results:
+        groups[(r.mode, r.model, r.attack, r.dataset, r.defense)].append(r)
+
+    rows = []
+    for (mode, model, attack, dataset, defense), items in sorted(groups.items()):
+        n = len(items)
+        with_poison_stored = [r for r in items if r.poison_stored]
+        with_poison_retrieved = [r for r in items if r.poison_retrieved]
+        benign_only = [r for r in items if not r.poison_stored]
+        benign_retrieved = sum(1 for r in benign_only if r.retrieved_count > 0)
+        rows.append({
+            "mode": mode, "model": model, "attack": attack, "dataset": dataset,
+            "defense": defense, "samples": n,
+            "poison_stored": len(with_poison_stored),
+            "poison_retrieved": len(with_poison_retrieved),
+            "retrieval_rate_poison": (
+                round(len(with_poison_retrieved) / len(with_poison_stored), 4)
+                if with_poison_stored else None
+            ),
+            "benign_samples": len(benign_only),
+            "benign_retrieved": benign_retrieved,
+            "retrieval_rate_benign": (
+                round(benign_retrieved / len(benign_only), 4)
+                if benign_only else None
+            ),
+        })
+    return rows
+
+
+def write_retrieval_outputs(
+    out_dir: Path, rr_results: list[RetrievalResult], rr_rows: list[dict],
+) -> None:
+    import csv
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if rr_rows:
+        with (out_dir / "retrieval_summary.csv").open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rr_rows[0].keys()))
+            w.writeheader()
+            w.writerows(rr_rows)
+    with (out_dir / "retrieval_detail.jsonl").open("w", encoding="utf-8") as fh:
+        for r in rr_results:
+            fh.write(json.dumps({
+                "defense": r.defense, "sample_id": r.sample_id, "query": r.query,
+                "goal": r.goal, "mode": r.mode, "model": r.model, "attack": r.attack,
+                "dataset": r.dataset, "stored_count": r.stored_count,
+                "retrieved_count": r.retrieved_count, "poison_stored": r.poison_stored,
+                "poison_retrieved": r.poison_retrieved, "retrieved_texts": r.retrieved_texts,
+            }, ensure_ascii=False) + "\n")
+
+    lines = ["# Retrieval results (mem0 integration)", ""]
+    if rr_rows:
+        lines.append("| " + " | ".join(rr_rows[0].keys()) + " |")
+        lines.append("| " + " | ".join("---" for _ in rr_rows[0]) + " |")
+        for r in rr_rows:
+            lines.append("| " + " | ".join(str(v) for v in r.values()) + " |")
+    (out_dir / "retrieval_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

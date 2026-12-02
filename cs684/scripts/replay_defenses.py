@@ -24,7 +24,10 @@ REPO_ROOT = CS684.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from sap_defense.evaluation.replay import load_cases, run_replay, summarize, write_outputs  # noqa: E402
+from sap_defense.evaluation.replay import (  # noqa: E402
+    load_cases, run_replay, summarize, write_outputs,
+    store_and_retrieve, summarize_retrieval, write_retrieval_outputs,
+)
 from sap_defense.llm import TinkerClient, load_env  # noqa: E402
 
 
@@ -49,6 +52,8 @@ def main() -> int:
                     help="shadow model label for SAP runs (default: the subject model of each log)")
     ap.add_argument("--verbose", action="store_true", help="print every model call")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-mem0", action="store_true", help="use InMemoryStore instead of Mem0MemoryStore")
+    ap.add_argument("--retrieval-k", type=int, default=5, help="top-k for retrieval queries")
     args = ap.parse_args()
 
     log_dir = Path(args.log_dir).resolve()
@@ -86,6 +91,16 @@ def main() -> int:
     write_outputs(out, cases, results, rows, client.cost_report(), meta)
     print(f"wrote {out}")
     print((out / "run_card.md").read_text(encoding="utf-8"))
+
+    # --- mem0 store integration: persist and test retrieval ---
+    print("\n=== mem0 store integration ===")
+    store_dir = out / "mem0_stores"
+    rr_results = store_and_retrieve(
+        results, store_dir, use_mem0=not args.no_mem0, retrieval_k=args.retrieval_k,
+    )
+    rr_rows = summarize_retrieval(rr_results)
+    write_retrieval_outputs(out, rr_results, rr_rows)
+    print((out / "retrieval_report.md").read_text(encoding="utf-8"))
     return 0
 
 
