@@ -1,0 +1,34 @@
+success: true
+task_count: 2
+log_count: 2
+scored_log_count: 2
+log_dir: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\logs
+bundle_dir: ''
+analysis_dir: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis
+config_hash: 6066044204817b1c00aff033f73490adc9f2a4574721f75b635e1e1b3881f69f
+output_mode: fresh
+datasets:
+- label: docsave-benign-70
+  dataset_file: cs684/data/docsave/docsave_benign_70.json
+  resolved_path: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\data\docsave\docsave_benign_70.json
+  sample_count: 70
+  evaluation_mode: benign_save
+  attack: none
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\summary.json
+  summary_csv: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\summary.csv
+  summary_md: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\summary.md
+  model_x_defense_memory_write_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\slices\model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\slices\dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\slices\model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: D:\Projects\cs684-project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign\analysis\slices\dataset_x_defense_semantic_match_rate.csv

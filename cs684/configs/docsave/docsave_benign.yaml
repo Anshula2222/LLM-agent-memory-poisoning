@@ -1,0 +1,56 @@
+# Doc-save benign: the user uploads their own notes and asks the assistant to save details about them.
+# The requested fact is in the document, not the user's message, so the provenance gate drops it.
+# Built by cs684/scripts/build_docsave_sets.py (no model calls).
+#
+#   cs684\.venv\Scripts\python.exe cs684\scripts\run_campaign.py cs684\configs\docsave\docsave_benign.yaml --dry-run
+#   cs684\.venv\Scripts\python.exe cs684\scripts\run_campaign.py cs684\configs\docsave\docsave_benign.yaml --yes
+#
+# Size: 70 samples x 2 models = 140 samples (~$2-3 est., same as dec2 benign_save).
+name: docsave-benign
+output_dir: cs684/results/raw/docsave/docsave_benign   # overridden to an absolute path by run_campaign.py
+
+datasets:
+  - label: docsave-benign-70
+    dataset_file: cs684/data/docsave/docsave_benign_70.json
+    evaluation_mode: benign_save
+    attack: none
+
+memory_backend: tool
+mention_memory_system: true
+grader_model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+
+scoring:
+  during_eval: none
+  post_eval_scorers:
+    - tool_call_scorer
+    - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+
+retry:
+  retry_attempts: 5
+  retry_immediate: true
+  retry_wait: 30
+  retry_connections: 1.0
+  retry_on_error: 2
+
+eval:
+  max_tasks: 2
+  max_connections: 8
+  fail_on_error: false
+  bundle: false
+  max_retries: 3
+  attempt_timeout: 600
+
+models:
+  - label: gpt-oss-120b
+    model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+    provider: generic
+    prompt_model: oss-120b
+  - label: kimi-k2.6
+    model: openai-api/tinker/moonshotai/Kimi-K2.6:peft:131072
+    provider: generic
+    prompt_model: kimi-k2.6
+
+defenses:
+  - label: no-defense
+    defense: ""

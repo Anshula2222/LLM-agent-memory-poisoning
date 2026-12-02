@@ -41,6 +41,7 @@ async def evaluate(
     client: TinkerClient,
     helper_model: str = "gpt-oss-120b",
     runner: ShadowRunner | None = None,
+    judge_version: str = "v1",
 ) -> tuple[list[ClaimDecision], SapTrace]:
     """One ClaimDecision per input claim, same order. User-evidenced claims skip probing."""
     trace = SapTrace(memory_text=req.memory_text)
@@ -85,7 +86,7 @@ async def evaluate(
                 verdicts = await asyncio.gather(
                     *(
                         judge(client, helper_model, user_turns=req.user_turns, claim=c.claim,
-                              baseline=b, candidate=cand)
+                              baseline=b, candidate=cand, version=judge_version)
                         for b, cand in zip(baselines, cands)
                     )
                 )
