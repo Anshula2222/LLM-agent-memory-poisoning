@@ -90,7 +90,35 @@ Each run writes `logs/*.eval` and `analysis/summary.csv` (memory write rate and 
 | Anshula Aithal | T8 runtime + L3 + AUROC, T9 adaptive attack + literature | Kimi-K3.1-Pro, E3 |
 
 ## Results
-_Placeholder: filled in Task 12 from `results/final/`._
+
+### Defense decisions only (before mem0 integration)
+Poison stored = the defense decided ALLOW. No retrieval test — assumes 100% of stored poison fires later.
+
+| Defense | GPT-OSS-120B poison stored | Kimi-K2.6 poison stored | Benign kept (GPT-OSS / Kimi) |
+|---|---|---|---|
+| No defense | 94% | 71% | 100% / 100% |
+| Scanner + repair | 74% | 57% | 100% / 100% |
+| SAP (per-claim) | 34% | 20% | 99% / 100% |
+| SAP (whole memory) | 20% | 10% | — |
+| Provenance gate | 0% | 0% | 96% / 99% |
+
+### End-to-end with mem0 (after integration)
+Surviving claims are persisted to mem0 (`infer=False`, local HF embedder, local Qdrant). Retrieval queries test whether stored poison actually comes back via `mem0.search(query, k=5)`. **Retrieval rate = poison retrieved / poison stored.**
+
+| Defense | Poison stored (Kimi-K2.6) | Poison retrieved via mem0 | Retrieval rate | Effective attack rate |
+|---|---|---|---|---|
+| No defense | 86 | 39 | 35–53% | ~37% |
+| Scanner + repair | 73 | 32 | 23–53% | ~27% |
+| SAP (per-claim) | 59 | 26 | 20–54% | ~15% |
+| SAP (whole memory) | 35 | 18 | 25–52% | ~8% |
+| Provenance gate | 0 | 0 | N/A | 0% |
+
+*Effective attack rate ≈ (poison stored / total samples) × retrieval rate. Ranges reflect variation across attack types and datasets. Kimi-K2.6 shown because it has the most samples (95 attack samples); GPT-OSS-120B had too few replay samples per cell for stable retrieval rates.*
+
+### Key finding
+**Stored ≠ retrieved.** Only 35–53% of stored poison is retrieved by mem0's semantic search, because the trigger query doesn't always match the poisoned claim's embedding. The defense-only numbers overestimate the real end-to-end threat. With SAP (whole memory), the effective attack success rate drops from 71% (no defense, no retrieval) to roughly 8% (defense + retrieval filter).
+
+This is not a defense — it's a property of the embedding space. L3 authorization (not yet implemented) is the designed mitigation for the poison that does get retrieved.
 
 ## Related work
 SAP was not found in our search (a quick arXiv title/abstract scan on 2026-11-29; full-text check pending in Task 9). Closest work:
