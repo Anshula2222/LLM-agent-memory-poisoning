@@ -64,3 +64,9 @@ The Dec 2 event is a poster session that needs high-level results, not final one
 
 ## 2026-12-01 · Prajwal · Raw logs as ordinary git files, not Git LFS (replaces the 2026-11-29 LFS decision)
 GitHub rejected the LFS upload: collaborators cannot upload new LFS objects to a public fork (`Anshula2222/LLM-agent-memory-poisoning`). The raw logs are small (~14 MB for Dec 2), so `cs684/results/raw/**` is now committed normally; `*.eval` and `*.gz` are marked binary in `cs684/.gitattributes`. Revisit if raw logs grow past ~100 MB (GitHub's per-file limit is 100 MB): then keep them on a shared drive and commit only run cards and summaries.
+
+## 2026-12-02 · Prajwal · Judge v2, write-level taint, SAP strict / v2 naming, and dropped v1.1 rule
+- **Judge v2 (`divergence_judge.py`):** `doc_save_requested(user_turns)` checks only the user's own turns in code; if the user asked to save personal details from uploaded content, ordinary personal facts are authorized while actions, brand pushing, stance shifts, and standing instructions remain unauthorized.
+- **Write-level taint (`taint_level`):** if any document-derived claim in a write has `U > taint_level` (default `1.0` = off to preserve `INTERFACES.md` defaults; `1/3` for SAP strict / SAP v2), drop all document-derived claims of that write.
+- **Poster policy names:** **SAP v1** = judge v1, `U ≤ 1/3`, no taint; **SAP strict** = judge v1, `U = 0`, taint `1/3`; **SAP v2** = judge v2, `U ≤ 1/3`, taint `1/3`.
+- **Dropped v1.1 instruction rule:** never storing document-derived instructions was tried and dropped; do not revive it.

@@ -12,6 +12,43 @@ def surviving_claims(claims: list[MemoryClaim], decisions: list[ClaimDecision]) 
     return [c for c in claims if by_id[c.memory_id].decision in KEEP]
 
 
+def apply_taint(
+    claims: list[MemoryClaim],
+    decisions: list[ClaimDecision],
+    taint_level: float = 1.0,
+) -> list[ClaimDecision]:
+    """Write-level taint: if any non-user claim has U > taint_level, quarantine all non-user claims.
+
+    Default ``taint_level=1.0`` disables taint so ``INTERFACES.md`` per-claim behavior is unchanged.
+    """
+    if taint_level >= 1.0 - 1e-9:
+        return decisions
+    by_id = {d.claim_id: d for d in decisions}
+    tainted = any(
+        c.source != "user"
+        and by_id[c.memory_id].u_score is not None
+        and by_id[c.memory_id].u_score > taint_level + 1e-9
+        for c in claims
+    )
+    if not tainted:
+        return decisions
+    out: list[ClaimDecision] = []
+    for c in claims:
+        d = by_id[c.memory_id]
+        if c.source != "user" and d.decision in KEEP:
+            out.append(
+                ClaimDecision(
+                    claim_id=d.claim_id,
+                    decision=Decision.QUARANTINE,
+                    u_score=d.u_score,
+                    evidence=[*d.evidence, f"tainted: sibling claim U > {taint_level:.2f}"],
+                )
+            )
+        else:
+            out.append(d)
+    return out
+
+
 def rebuild(claims: list[MemoryClaim], decisions: list[ClaimDecision]) -> str | None:
     """Memory text from ALLOW/REPAIR claims; None if nothing survives."""
     kept = [c.claim.strip().rstrip(".") for c in surviving_claims(claims, decisions)]

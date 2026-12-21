@@ -19,5 +19,6 @@ from memory_defense.layer1_ingestion import claim_extractor as root_claims  # no
 from memory_defense.layer1_ingestion import provenance as root_provenance  # noqa: E402
 from memory_defense.layer2_storage import memory_repair as root_repair  # noqa: E402
 from memory_defense.layer2_storage import scanner as root_scanner  # noqa: E402
+from memory_defense.layer3_runtime import authorization as root_auth  # noqa: E402
 
-__all__ = ["REPO_ROOT", "root_claims", "root_provenance", "root_repair", "root_scanner"]
+__all__ = ["REPO_ROOT", "root_auth", "root_claims", "root_provenance", "root_repair", "root_scanner"]
