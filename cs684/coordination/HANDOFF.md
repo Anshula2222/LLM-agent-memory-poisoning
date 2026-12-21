@@ -225,11 +225,11 @@ git -C "d:\Projects\cs684-project\LLM-agent-memory-poisoning" push
 ## 6. What needs to be done (priority order)
 
 ### P0. Housekeeping (no model calls, do first)
-1. Commit the uncommitted handoff files and the 2026-12-21 code/test changes (ask Prajwal about `cs684/Team10_Poster_Final.pdf`).
+1. ~~Commit the uncommitted handoff files and the 2026-12-21 code/test changes.~~ *(Code was committed in e5e5f78; poster PDF not in this checkout.)*
 2. Prajwal adds the four campaign costs from the Tinker dashboard to `BUDGET.md`, then works out how much of
    the $240 is left. Every member has their own $240. Nitish, Adithi and Anshula have spent $0 and could run
    models on their own accounts.
-3. Make the README match the code:
+3. ~~Make the README match the code~~ *(Done 2026-12-22: guardrail wording + Results table.)*:
    - Update "Our guardrail" wording to note that per-claim probing and repair re-probing are implemented as
      opt-in flags (`per_claim_probes=True`, `reprobe=True`), not yet evaluated in paid runs.
    - Fill the README "Results" placeholder from `poster_tables.md`.
