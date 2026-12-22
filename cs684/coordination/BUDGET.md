@@ -6,7 +6,7 @@ Estimates are from the plan; recalibrated in Task 2.
 | member | credit | spent | estimate | notes |
 |---|---|---|---|---|
 | Prajwal | $240 | $54.21 | ~$70 | Dec 2 + doc-save replays, re-judging and regrading (tracked). Campaign runs (attack pilot, benign-save, doc-save) not tracked by our code: check the Tinker dashboard and add them |
-| Nitish | $240 (own key; ~$120 left at start of 2026-12-22) | ~$48.15 | ~$120 | 2026-12-22: v3 replays, downstream UAR, DeepSeek campaigns + replays. Run IDs on Nitish's key keep the script's `prajwal_` prefix; see spend log |
+| Nitish | $240 (own key; ~$120 left at start of 2026-12-22) | ~$78 ($71.79 tracked + ~$6 untracked) | ~$120 | 2026-12-22: v3 replays, downstream UAR, DeepSeek campaigns + replays. Run IDs on Nitish's key keep the script's `prajwal_` prefix; see spend log |
 | Adithi | $240 | $0.00 | ~$200 | Kimi-K2.6 E1, E2, E4 |
 | Anshula | $240 | $0.00 | ~$140 | Kimi-K3.1-Pro reduced + E3 downstream |
 | total | $960 | $54.21 | ~$530 | |
@@ -40,4 +40,7 @@ Estimates are from the plan; recalibrated in Task 2.
 | 2026-12-22 | nitish | 20261222-1158_prajwal_attack_pilot_v3full_replay | 12.25 |
 | 2026-12-22 | nitish | dec2 attack_pilot_deepseek + benign_save_deepseek campaigns | ~5 (not tracked by our code; check dashboard) |
 | 2026-12-22 | nitish | aborted one-turn downstream run (bug, see log) | ~1 |
-| 2026-12-22 | nitish | 20261222-*_docsave_attack_v3full_replay (running at push time) | ~8 so far |
+| 2026-12-22 | nitish | 20261222-1655_prajwal_docsave_attack_v3full_replay | 26.93 |
+| 2026-12-22 | nitish | 20261222-1654_nitish_downstream_s1 (v3 policies added, cached) | 0.09 |
+| 2026-12-22 | nitish | 20261222-1659_nitish_downstream_s3 (v3 policies added, cached) | 2.30 |
+| 2026-12-22 | nitish | score_v3_run grading (all v3 runs, two passes) | ~0.6 |

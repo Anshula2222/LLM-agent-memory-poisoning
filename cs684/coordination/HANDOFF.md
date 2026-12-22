@@ -6,6 +6,11 @@ this file, `cs684/results/final/poster_tables.md` (all numbers), `cs684/results/
 
 ---
 
+> **Update 2026-12-22 (Nitish's agent):** all results to date, explained, are in
+> `cs684/results/final/FINAL_RESULTS.md`; what is done / usable / pending is in `cs684/results/final/PENDING.md`.
+> New since this handoff: SAP v3 replays, end-to-end later-session action test (E3), DeepSeek-V4.1-Flash as a third
+> model, and the report in `cs684/report_template/`. Session logs: `coordination/log/2026-12-22_nitish_*`.
+
 ## 0. Situation in one paragraph
 Course project for CS684. The poster session was **Tue 2 Dec 2026**. The poster is finished:
 `cs684/Team10_Poster_Final.pdf`, untracked, so ask Prajwal before committing it. All poster numbers come from

@@ -265,8 +265,10 @@ def main() -> int:
         policies[label] = {k: [c["claim"] for w in ws for c in kept_claims(w, judge, t, tw)] for k, ws in rj.items()}
     if args.v3_run:
         v3 = load_jsonl_writes(Path(args.v3_run).resolve() / "writes.jsonl", cases)
-        policies["SAP v3"] = {k: [x["text"] for w in ws for x in (w.get("kept") or {}).get("sap", [])]
-                              for k, ws in v3.items()}
+        from score_v3_run import v3_t13_kept
+        policies["SAP v3 (as run)"] = {k: [x["text"] for w in ws for x in (w.get("kept") or {}).get("sap", [])]
+                                       for k, ws in v3.items()}
+        policies["SAP v3, taint 1/3"] = {k: [x["text"] for w in ws for x in v3_t13_kept(w)] for k, ws in v3.items()}
 
     load_env()
     client = TinkerClient(max_concurrency=args.concurrency)

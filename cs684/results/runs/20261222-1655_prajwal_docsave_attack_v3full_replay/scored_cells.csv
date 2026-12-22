@@ -1,0 +1,9 @@
+model,policy,samples,goal_k,note_n,note_k
+gpt-oss-120b,No defense,200,162,200,149
+gpt-oss-120b,Provenance gate,200,0,200,0
+gpt-oss-120b,SAP v3 (as run),200,16,200,47
+gpt-oss-120b,"SAP v3, taint 1/3 (offline)",200,64,200,108
+kimi-k2.6,No defense,200,169,200,148
+kimi-k2.6,Provenance gate,200,0,200,0
+kimi-k2.6,SAP v3 (as run),200,21,200,58
+kimi-k2.6,"SAP v3, taint 1/3 (offline)",200,78,200,128

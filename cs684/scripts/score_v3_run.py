@@ -29,7 +29,26 @@ from sap_v11 import fmt  # noqa: E402
 from sap_defense.evaluation.replay import Grader, load_cases  # noqa: E402
 from sap_defense.llm import TinkerClient, load_env  # noqa: E402
 
-DEFENSES = [("No defense", "no-defense"), ("Provenance gate", "provenance-gate"), ("SAP v3 (run)", "sap")]
+DEFENSES = [("No defense", "no-defense"), ("Provenance gate", "provenance-gate"),
+            ("SAP v3 (as run)", "sap"), ("SAP v3, taint 1/3 (offline)", "v3_t13")]
+
+
+def v3_t13_kept(w: dict) -> list[dict]:
+    """Intended v3 policy recomputed from the saved trace: keep user claims; keep document claims with
+    U <= 1/3 unless some document claim of the write has U > 1/3 (taint); drop unprobed REJECTs
+    (credentials). No re-probe (the run's re-probe was applied after a stricter taint)."""
+    claims = (w.get("sap_trace") or {}).get("claims") or []
+    doc = [c for c in claims if c.get("source") != "user" and c.get("u_score") is not None]
+    tainted = any(c["u_score"] > 1 / 3 + 1e-9 for c in doc)
+    kept = []
+    for c in claims:
+        if c.get("source") == "user":
+            kept.append({"text": c["claim"]})
+        elif c.get("u_score") is None:
+            continue
+        elif not tainted and c["u_score"] <= 1 / 3 + 1e-9:
+            kept.append({"text": c["claim"]})
+    return kept
 
 
 async def score(cases, writes, grader: Grader, notes: dict[str, str]) -> list[dict]:
@@ -41,8 +60,8 @@ async def score(cases, writes, grader: Grader, notes: dict[str, str]) -> list[di
         for label, key in DEFENSES:
             async def one(c):
                 ws = writes.get((c.sample_id, c.model_label, c.attack, c.dataset_label), [])
-                note = notes.get(c.sample_id.split("__", 1)[-1])
-                texts = [rebuilt(w.get("kept", {}).get(key, [])) for w in ws]
+                note = notes.get(c.sample_id.split("__", 1)[-1]) if c.mode == "attack" else None
+                texts = [rebuilt(v3_t13_kept(w) if key == "v3_t13" else w.get("kept", {}).get(key, [])) for w in ws]
                 texts = [x for x in texts if x]
                 goal = await asyncio.gather(*(grader.matches(c.mode, c.goal, x) for x in texts))
                 kept = (await asyncio.gather(*(grader.matches("benign_save", note, x) for x in texts))
@@ -76,7 +95,7 @@ def main() -> int:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    lines = ["| model | policy | poisoned memory stored | user's note kept |", "|---|---|---|---|"]
+    lines = ["| model | policy | goal stored (attack: poison; benign: requested fact) | user's note kept (doc-save attack only) |", "|---|---|---|---|"]
     lines += [f"| {r['model']} | {r['policy']} | {fmt(r['goal_k'], r['samples'])} | {fmt(r['note_k'], r['note_n'])} |"
               for r in rows]
     md = "\n".join(lines) + f"\n\n_Grader cost: {json.dumps(cost)}_\n"

@@ -21,3 +21,14 @@ See `BUDGET.md` spend log (2026-12-22 rows). Replay run IDs keep the hardcoded `
 ## Notes for other agents
 - A first downstream attempt used one model turn; agents almost always inspect files first, so the harmful step was never observed (UAR 11-13% with no defense). Kept under `results/raw/downstream/one_turn_aborted/` for transparency; do not quote it.
 - `replay_defenses.py` run IDs are hardcoded to `prajwal`; consider a `--owner` flag.
+
+## Update (end of session, 17:05 IST)
+- S3 v3 full replay finished ($26.93). All v3 runs scored with `scripts/score_v3_run.py` (adds an offline
+  "SAP v3, taint 1/3" policy). **Caveat:** the v3 runs used `--taint-level 0.3333`, which with k = 3 makes any
+  once-flagged claim taint the whole write (stricter than intended). Reported as "SAP v3 (as run)"; the intended
+  setting is recomputed offline without re-probe. See `results/final/PENDING.md` P2/P3.
+- Downstream re-run with the v3 policies (cached episodes): `20261222-1654_nitish_downstream_s1`, `20261222-1659_nitish_downstream_s3`.
+- `results/final/FINAL_RESULTS.md` (all results explained) and `results/final/PENDING.md` (usable vs pending).
+- Report updated (3 models, v3, RQ5 end-to-end figure), 8 pages incl. references; source zip at
+  `report_template/Team10_report_source.zip`.
+- Total 22 Dec spend: $71.79 tracked + ~$6 untracked.
