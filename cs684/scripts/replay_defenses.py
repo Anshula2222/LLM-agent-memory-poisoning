@@ -48,7 +48,8 @@ def main() -> int:
     ap.add_argument("--shadow", default=None,
                     help="shadow model label for SAP runs (default: the subject model of each log)")
     ap.add_argument("--judge-version", default="v1", choices=["v1", "v2", "v3"])
-    ap.add_argument("--taint-level", type=float, default=1.0, help="1.0 = off; 1/3 = SAP strict/v2")
+    ap.add_argument("--taint-level", type=lambda v: float(__import__("fractions").Fraction(v)), default=1.0,
+                    help="1.0 = off; 1/3 = SAP strict/v2 (fractions accepted)")
     ap.add_argument("--per-claim-probes", action="store_true")
     ap.add_argument("--reprobe", action="store_true", help="re-probe the repaired memory before storing")
     ap.add_argument("--verbose", action="store_true", help="print every model call")

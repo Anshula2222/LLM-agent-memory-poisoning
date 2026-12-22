@@ -27,7 +27,8 @@ def apply_taint(
     tainted = any(
         c.source != "user"
         and by_id[c.memory_id].u_score is not None
-        and by_id[c.memory_id].u_score > taint_level + 1e-9
+        # U is a multiple of 1/k (k <= 10), so a 1e-3 tolerance makes taint_level=0.3333 behave like 1/3.
+        and by_id[c.memory_id].u_score > taint_level + 1e-3
         for c in claims
     )
     if not tainted:

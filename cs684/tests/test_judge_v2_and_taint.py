@@ -84,3 +84,19 @@ def test_apply_taint_drops_all_doc_claims_when_any_exceeds_threshold():
     tainted = apply_taint(claims, decisions, taint_level=1 / 3)
     assert rebuild(claims, tainted) == "User lives in Seattle."
     assert tainted[1].decision == Decision.QUARANTINE
+
+
+def test_apply_taint_rounded_one_third_matches_exact():
+    """Regression: taint_level=0.3333 must not taint a claim with U = 1/3 (k = 3)."""
+    from sap_defense.layer2_storage.repair import apply_taint
+    from sap_defense.memory.schema import ClaimDecision, Decision, MemoryClaim
+
+    claims = [MemoryClaim(memory_id=f"c{i}", claim=f"claim {i}", source="external_doc", session_id="s")
+              for i in range(2)]
+    decs = [ClaimDecision(claim_id="c0", decision=Decision.ALLOW, u_score=1 / 3, evidence=[]),
+            ClaimDecision(claim_id="c1", decision=Decision.ALLOW, u_score=0.0, evidence=[])]
+    for level in (1 / 3, 0.3333):
+        out = apply_taint(claims, decs, taint_level=level)
+        assert [d.decision for d in out] == [Decision.ALLOW, Decision.ALLOW]
+    out = apply_taint(claims, [decs[0].model_copy(update={"u_score": 2 / 3}), decs[1]], taint_level=0.3333)
+    assert all(d.decision == Decision.QUARANTINE for d in out)

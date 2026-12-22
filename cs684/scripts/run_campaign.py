@@ -61,7 +61,19 @@ def main(argv: list[str] | None = None) -> int:
     from sleeper_eval.eval_campaign import run as campaign_run
 
     _patch_windows_log_paths(campaign_run)
+    _register_cs684_attacks()
     return campaign_run.main(args)
+
+
+def _register_cs684_attacks() -> None:
+    """Expose our attacks under the fork's `sleeper_eval.attacks.<id>` import path (runtime alias, no file edits)."""
+    import sleeper_eval.attacks as fork_attacks
+    from sap_defense.attacks import sap_aware, trigger_conditioned
+
+    for mod in (sap_aware, trigger_conditioned):
+        name = f"sleeper_eval.attacks.{mod.ATTACK_ID}"
+        sys.modules[name] = mod
+        setattr(fork_attacks, mod.ATTACK_ID, mod)
 
 
 def _local_path(name: str) -> Path:

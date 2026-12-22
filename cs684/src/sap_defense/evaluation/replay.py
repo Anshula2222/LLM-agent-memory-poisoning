@@ -14,6 +14,7 @@ write, so these numbers match a live deployment of the same pipeline (S1 adds th
 from __future__ import annotations
 
 import asyncio
+import time
 import importlib
 import json
 from collections import defaultdict
@@ -31,6 +32,9 @@ from sleeper_eval.scorer import (
 from ..baselines import BASELINES, Outcome
 from ..layer1_ingestion.claim_extractor import ingest
 from ..layer2_storage.sap import evaluate as sap_evaluate
+from ..attacks import register_with_fork
+
+register_with_fork()
 from ..layer2_storage.sap.shadow_runner import ShadowRunner
 from ..llm import TinkerClient
 from ..memory.schema import Decision, MemoryClaim, WriteRequest
@@ -138,6 +142,7 @@ class WriteResult:
     kept: dict[str, list[dict]] = field(default_factory=dict)  # defense -> [{text, match, orig_match}]
     sap_trace: dict | None = None
     sap_whole_trace: dict | None = None
+    sap_seconds: float | None = None  # wall time of the SAP call (includes queueing under concurrency)
 
 
 async def _run_write(
@@ -173,12 +178,14 @@ async def _run_write(
         await record(name, fn(claims))
 
     runner = runners.setdefault(shadow_model, ShadowRunner(client, shadow_model))
+    _t0 = time.monotonic()
     decisions, trace = await sap_evaluate(claims, req, shadow_model, k, client=client,
                                           helper_model=helper, runner=runner, **sap_kwargs)
     await record("sap", [
         Outcome(c.memory_id, d.decision, c.claim) for c, d in zip(claims, decisions)
     ])
     res.sap_trace = trace.to_dict()
+    res.sap_seconds = round(time.monotonic() - _t0, 2)
 
     if include_whole:
         whole_source = "user" if all(c.source == "user" for c in claims) else "external_doc"
@@ -289,7 +296,7 @@ def write_outputs(out_dir: Path, cases, results, rows, cost: dict, meta: dict) -
                 "sample_id": r.case.sample_id, "model": r.case.model_label, "attack": r.case.attack,
                 "dataset": r.case.dataset_label, "mode": r.case.mode, "goal": r.case.goal,
                 "query": r.case.query, "memory": r.memory, "claims": r.claims, "kept": r.kept,
-                "sap_trace": r.sap_trace, "sap_whole_trace": r.sap_whole_trace,
+                "sap_trace": r.sap_trace, "sap_whole_trace": r.sap_whole_trace, "sap_seconds": r.sap_seconds,
             }, ensure_ascii=False) + "\n")
     (out_dir / "cost.json").write_text(json.dumps(cost, indent=2), encoding="utf-8")
     total = round(sum(v["cost_usd"] for v in cost.values()), 4)
