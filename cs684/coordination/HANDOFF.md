@@ -6,6 +6,9 @@ this file, `cs684/results/final/poster_tables.md` (all numbers), `cs684/results/
 
 ---
 
+> **Latest (2026-12-22, round 2):** start with `cs684/coordination/log/2026-12-22_nitish_round2-handoff.md`,
+> which covers the round-2 runs (v3 taint 1/3, ablations, adaptive attack), the remaining steps, budget and gotchas.
+>
 > **Update 2026-12-22 (Nitish's agent):** all results to date, explained, are in
 > `cs684/results/final/FINAL_RESULTS.md`; what is done / usable / pending is in `cs684/results/final/PENDING.md`.
 > New since this handoff: SAP v3 replays, end-to-end later-session action test (E3), DeepSeek-V4.1-Flash as a third
