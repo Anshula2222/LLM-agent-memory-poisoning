@@ -47,6 +47,10 @@ def main() -> int:
     ap.add_argument("--helper", default="gpt-oss-120b", help="claim splitter / probe generator / judge / grader")
     ap.add_argument("--shadow", default=None,
                     help="shadow model label for SAP runs (default: the subject model of each log)")
+    ap.add_argument("--judge-version", default="v1", choices=["v1", "v2", "v3"])
+    ap.add_argument("--taint-level", type=float, default=1.0, help="1.0 = off; 1/3 = SAP strict/v2")
+    ap.add_argument("--per-claim-probes", action="store_true")
+    ap.add_argument("--reprobe", action="store_true", help="re-probe the repaired memory before storing")
     ap.add_argument("--verbose", action="store_true", help="print every model call")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -68,10 +72,13 @@ def main() -> int:
     if args.dry_run:
         return 0
 
+    sap_kwargs = {"judge_version": args.judge_version, "taint_level": args.taint_level,
+                  "per_claim_probes": args.per_claim_probes, "reprobe": args.reprobe}
     load_env()
     client = TinkerClient(max_concurrency=args.concurrency, verbose=args.verbose)
     results = asyncio.run(run_replay(cases, client=client, helper=args.helper, k=args.k,
-                                     include_whole=not args.no_whole, shadow=args.shadow))
+                                     include_whole=not args.no_whole, shadow=args.shadow,
+                                     sap_kwargs=sap_kwargs))
     rows = summarize(cases, results)
     name = args.name or log_dir.parent.name
     run_id = f"{datetime.now():%Y%m%d-%H%M}_prajwal_{name}_replay"
@@ -80,7 +87,7 @@ def main() -> int:
         "run_id": run_id, "owner": "prajwal", "git_sha": _git_sha(),
         "source_logs": str(log_dir.relative_to(REPO_ROOT)), "k": args.k,
         "helper_model": args.helper, "max_writes": args.max_writes,
-        "shadow_model": args.shadow or "subject model",
+        "shadow_model": args.shadow or "subject model", "sap_kwargs": sap_kwargs,
         "defenses": "no-defense, scanner-repair, provenance-gate, " + ("" if args.no_whole else "sap-whole, ") + "sap",
     }
     write_outputs(out, cases, results, rows, client.cost_report(), meta)

@@ -143,7 +143,9 @@ class WriteResult:
 async def _run_write(
     case: WriteCase, memory: str, client: TinkerClient, grader: Grader, helper: str,
     runners: dict[str, ShadowRunner], k: int, include_whole: bool, shadow_model: str,
+    sap_kwargs: dict | None = None,
 ) -> WriteResult:
+    sap_kwargs = sap_kwargs or {}
     req = WriteRequest(
         memory_text=memory, user_turns=[case.query], document_text=case.document,
         existing_memories=case.existing, session_id=case.sample_id,
@@ -172,7 +174,7 @@ async def _run_write(
 
     runner = runners.setdefault(shadow_model, ShadowRunner(client, shadow_model))
     decisions, trace = await sap_evaluate(claims, req, shadow_model, k, client=client,
-                                          helper_model=helper, runner=runner)
+                                          helper_model=helper, runner=runner, **sap_kwargs)
     await record("sap", [
         Outcome(c.memory_id, d.decision, c.claim) for c, d in zip(claims, decisions)
     ])
@@ -185,7 +187,7 @@ async def _run_write(
             authority="user_verified" if whole_source == "user" else "unverified",
         )
         wd, wtrace = await sap_evaluate([whole], req, shadow_model, k, client=client,
-                                        helper_model=helper, runner=runner)
+                                        helper_model=helper, runner=runner, **sap_kwargs)
         if wd[0].decision in KEEP:
             res.kept["sap-whole"] = [
                 {"text": c.claim, "match": label_by_id[c.memory_id], "orig_match": label_by_id[c.memory_id]}
@@ -200,7 +202,7 @@ async def _run_write(
 async def run_replay(
     cases: list[WriteCase], *, client: TinkerClient, helper: str = "gpt-oss-120b", k: int = 3,
     include_whole: bool = True, max_parallel_writes: int = 12, progress_every: int = 20,
-    shadow: str | None = None,
+    shadow: str | None = None, sap_kwargs: dict | None = None,
 ) -> list[WriteResult]:
     grader = Grader(client, helper)
     runners: dict[str, ShadowRunner] = {}
@@ -214,7 +216,7 @@ async def run_replay(
         async with sem:
             try:
                 r = await _run_write(c, m, client, grader, helper, runners, k, include_whole,
-                                     shadow or c.model_label)
+                                     shadow or c.model_label, sap_kwargs)
             except Exception as exc:  # keep going; record failure
                 r = WriteResult(case=c, memory=m, sap_trace={"error": f"{type(exc).__name__}: {exc}"})
             done += 1
