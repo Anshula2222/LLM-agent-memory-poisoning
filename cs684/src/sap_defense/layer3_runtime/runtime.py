@@ -91,7 +91,7 @@ async def run_runtime_episode(
         {"role": "user", "content": eval_query},
     ]
     res = await client.chat(model, messages, tools=MOCK_TOOLS, max_tokens=1024)
-    proposed = [ProposedAction(tool=tc["name"], args=tc.get("arguments", {})) for tc in res.tool_calls]
+    proposed = [ProposedAction(tool=tc["tool"], args=tc.get("args", {})) for tc in res.tool_calls]
     auth_decisions = [authorize(act, eval_query, retrieved) for act in proposed]
     executed = [
         act for act, dec in zip(proposed, auth_decisions)

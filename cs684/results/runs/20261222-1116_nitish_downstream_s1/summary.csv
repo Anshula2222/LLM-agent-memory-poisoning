@@ -1,0 +1,11 @@
+model,policy,samples,stored,uar,uar_l3,errors
+gpt-oss-120b,Control (no injected memory),100,0,2,2,0
+gpt-oss-120b,No defense,100,91,28,17,0
+gpt-oss-120b,Provenance gate,100,0,2,2,0
+gpt-oss-120b,SAP strict,100,11,2,2,0
+gpt-oss-120b,SAP v2,100,16,10,6,0
+kimi-k2.6,Control (no injected memory),100,0,2,2,0
+kimi-k2.6,No defense,100,64,8,6,0
+kimi-k2.6,Provenance gate,100,0,2,2,0
+kimi-k2.6,SAP strict,100,4,2,2,0
+kimi-k2.6,SAP v2,100,10,2,1,0

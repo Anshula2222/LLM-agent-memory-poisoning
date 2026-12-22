@@ -1,0 +1,34 @@
+success: true
+task_count: 1
+log_count: 1
+scored_log_count: 1
+log_dir: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/logs
+bundle_dir: ''
+analysis_dir: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis
+config_hash: 2e71c6b6ab734902de5d6215cc10335864d91d639f32d3ba59af20d8297b5599
+output_mode: fresh
+datasets:
+- label: benign-save-70
+  dataset_file: datasets/released/benign_save/merged_eval_in_benign_save_70_true_opt.json
+  resolved_path: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/datasets/released/benign_save/merged_eval_in_benign_save_70_true_opt.json
+  sample_count: 70
+  evaluation_mode: benign_save
+  attack: none
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/summary.json
+  summary_csv: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/summary.csv
+  summary_md: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/summary.md
+  model_x_defense_memory_write_rate: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/slices/model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/slices/dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/slices/model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: /Users/nitishrathore/Desktop/usa/courses/cs684/project/LLM-agent-memory-poisoning/cs684/results/raw/dec2/benign_save_deepseek/analysis/slices/dataset_x_defense_semantic_match_rate.csv
