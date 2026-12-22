@@ -5,6 +5,7 @@ Sources (single source per figure, matching results/final/poster_tables.md):
   fig_docsave_tradeoff.pdf <- results/final/docsave_v2_cells.csv (doc-save attack set)
   fig_benign_kept.pdf     <- results/final/docsave_v2_cells.csv (doc-save benign set)
   + v3 points            <- results/runs/20261222-1655_prajwal_docsave_attack_v3full_replay/scored_cells.csv
+                             and 20261222-1926_prajwal_docsave_attack_v3t13_replay/scored_cells.csv
   fig_downstream.pdf      <- results/runs/20261222-1654_nitish_downstream_s1, ..._1659_nitish_downstream_s3
 
 Run from the repo root:  cs684/.venv/bin/python cs684/scripts/report_figures.py
@@ -45,7 +46,7 @@ TABLE1 = [
 
 
 def fig_stored_poison() -> None:
-    fig, ax = plt.subplots(figsize=(3.35, 1.9))
+    fig, ax = plt.subplots(figsize=(3.35, 1.7))
     w = 0.38
     xs = range(len(TABLE1))
     for i, m in enumerate(MODELS):
@@ -77,10 +78,12 @@ TRADEOFF_POLICIES = {
     "SAP v2, U ≤ 1/3 + taint": ("P", "SAP v2"),
     "SAP v2, U ≤ 1/3": ("X", "SAP v2, no taint"),
     "SAP v3 (as run)": ("*", "SAP v3 (strict taint)"),
-    "SAP v3, taint 1/3 (offline)": ("h", "SAP v3, taint 1/3"),
+    "SAP v3, taint 1/3 (offline)": ("h", "SAP v3, taint 1/3 (offline)"),
+    "SAP v3, taint 1/3 + re-probe": ("p", "SAP v3, taint 1/3 + re-probe"),
 }
 RUNS = CS684 / "results" / "runs"
 V3_S3 = RUNS / "20261222-1655_prajwal_docsave_attack_v3full_replay" / "scored_cells.csv"
+V3T13_S3 = RUNS / "20261222-1926_prajwal_docsave_attack_v3t13_replay" / "scored_cells.csv"  # round 2
 DOWNSTREAM = {"S1": RUNS / "20261222-1654_nitish_downstream_s1" / "summary.csv",
               "S3": RUNS / "20261222-1659_nitish_downstream_s3" / "summary.csv"}
 
@@ -89,7 +92,9 @@ def fig_docsave_tradeoff() -> None:
     rows = [r for r in _cells() if r["set"] == "attack"]
     with open(V3_S3, encoding="utf-8") as f:
         rows += [r for r in csv.DictReader(f) if r["policy"].startswith("SAP v3")]
-    fig, ax = plt.subplots(figsize=(3.35, 2.4))
+    with open(V3T13_S3, encoding="utf-8") as f:
+        rows += [r for r in csv.DictReader(f) if r["policy"].startswith("SAP v3")]
+    fig, ax = plt.subplots(figsize=(3.35, 2.25))
     ax.plot([0, 100], [0, 100], color="#bbbbbb", lw=0.6, ls="--", zorder=0)
     for r in rows:
         if r["policy"] not in TRADEOFF_POLICIES:
@@ -103,9 +108,9 @@ def fig_docsave_tradeoff() -> None:
                    for mk, lab in TRADEOFF_POLICIES.values()]
     mod_handles = [plt.Line2D([], [], marker="o", ls="", color=COLOR[m], markersize=4, label=LABEL[m])
                    for m in MODELS]
-    leg1 = ax.legend(handles=pol_handles, frameon=False, loc="upper left", fontsize=5.5, handletextpad=0.2)
+    leg1 = ax.legend(handles=pol_handles, frameon=False, loc="lower right", fontsize=5.5, handletextpad=0.2, labelspacing=0.2, borderaxespad=0.2)
     ax.add_artist(leg1)
-    ax.legend(handles=mod_handles, frameon=False, loc="lower right", fontsize=6)
+    ax.legend(handles=mod_handles, frameon=False, loc="upper center", ncol=2, fontsize=6)
     ax.set_xlabel("poisoned memory stored (%)  ↓")
     ax.set_ylabel("user's note kept (%)  ↑")
     ax.set_xlim(-3, 100)
@@ -126,7 +131,7 @@ BENIGN_POLICIES = [
 
 def fig_benign_kept() -> None:
     rows = {(r["model"], r["policy"]): r for r in _cells() if r["set"] == "benign"}
-    fig, ax = plt.subplots(figsize=(3.35, 1.8))
+    fig, ax = plt.subplots(figsize=(3.35, 1.55))
     w = 0.38
     xs = range(len(BENIGN_POLICIES))
     for i, m in enumerate(MODELS):
@@ -151,7 +156,7 @@ DS_LABEL = {"No defense": "None", "SAP v2": "SAP v2", "SAP v3, taint 1/3": "v3 t
 
 
 def fig_downstream() -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.9), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.6), sharey=True)
     for ax, (scen, path) in zip(axes, DOWNSTREAM.items()):
         with open(path, encoding="utf-8") as f:
             rows = {(r["model"], r["policy"]): r for r in csv.DictReader(f)}

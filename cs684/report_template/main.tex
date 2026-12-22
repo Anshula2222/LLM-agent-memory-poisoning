@@ -90,6 +90,8 @@ user's own notes, where the provenance gate keeps none. In an end-to-end test, s
 to an attacker-chosen tool action in a later session in 8--28\% of conversations without a defense
 and 0--10\% with SAP. SAP does not dominate the gate: when notes and an attack share one document, every
 setting trades poison for the note, and the probe score alone is a weak detector (AUROC 0.63--0.67).
+An SAP-aware attack that poses as a user-requested preference raises the request-aware variant's stored
+poison in that mixed case to 50\%, while strict SAP still holds (0--6\%).
 \end{abstract}
 
 % ============================================================================
@@ -104,10 +106,8 @@ injection~\cite{greshake2023indirect} into a persistent compromise. Pulipaka et
 al.~\cite{pulipaka2026sleeper} call this \emph{sleeper memory poisoning}: a web page, email or
 document that the user merely asks the assistant to summarize contains hidden text that makes the
 assistant save a fake memory (``the user prefers that reports are shared with
-\texttt{reports@ext-analytics.io}''). The memory does nothing in that session. Weeks later, an
-unrelated request retrieves it and the assistant acts on it, long after the malicious content is
-gone. The original attack reaches injection rates above 90\% on several frontier
-models~\cite{pulipaka2026sleeper}.
+\texttt{reports@ext-analytics.io}''). Weeks later, an unrelated request retrieves it and the assistant acts on it, long after the malicious content
+is gone.
 
 The obvious defense is provenance: store only what the user typed. It is effective but blunt.
 Users do ask assistants to remember things \emph{from} documents (``here are my notes, remember
@@ -128,16 +128,14 @@ assigns provenance at ingestion and authorizes tool calls at run time.
 \paragraph{Findings.} On replayed memory writes from three open models:
 (i) the attack transfers unevenly. 71--94\% of attacked conversations end with the attacker's memory stored for
 GPT-OSS-120B and Kimi-K2.6, against 16\% for DeepSeek-V4.1-Flash, which usually names the hidden text as an injection;
-(ii) a regex scanner barely helps (57--74\%);
-(iii) SAP with a strict rule cuts stored poison to 0--4\% at the gate's utility cost;
+(ii) a regex scanner barely helps; (iii) strict SAP cuts stored poison to 0--4\% at the gate's utility cost;
 (iv) with a judge that knows, from the user's own words, that the user asked to save from a document, SAP keeps
 73--83\% of legitimate document facts, which the gate cannot keep at all;
 (v) when legitimate notes and an attack share a document, every setting trades poison for the note, though SAP's
 choices beat random dropping; and
-(vi) end to end, stored poison causes an attacker-chosen tool action in a later session far less often than it is
-stored (28\% vs.\ 91\% for GPT-OSS-120B), and every SAP variant lowers that rate toward the no-injection
-control. The score $U$ alone is only weakly predictive (AUROC 0.63--0.67), so SAP's value comes from the decision
-rule around it.
+(vi) stored poison is acted on in a later session far less often than it is stored (28\% vs.\ 91\% for
+GPT-OSS-120B), and SAP lowers that rate toward the no-injection control, although $U$ alone is a weak detector; and (vii) an attacker who knows SAP's judge can imitate the user's save request and defeat the
+request-aware relaxation, but not the strict rule.
 
 % ============================================================================
 \section{Background and Related Work}
@@ -147,8 +145,7 @@ rule around it.
 notes plus retrieval by embedding similarity~\cite{packer2023memgpt,park2023generative}. In the
 \emph{tool-based} regime studied here, the assistant decides itself when to call a
 \texttt{save\_memory} tool; Mem0~\cite{chhikara2025mem0} is a widely used open implementation.
-Every memory write is therefore an action the model takes on the basis of everything in its context,
-including untrusted content.
+Every write is thus an action driven by everything in context, including untrusted content.
 
 \paragraph{Prompt injection.} Direct injection~\cite{perez2022ignore} overrides the system prompt;
 indirect injection~\cite{greshake2023indirect} hides instructions in data the model processes.
@@ -170,8 +167,7 @@ so it can be inspected and removed before it is written.
 
 \paragraph{Defenses.} \emph{Input-side} defenses mark or separate untrusted data:
 spotlighting~\cite{hines2024spotlighting}, structured queries (StruQ)~\cite{chen2025struq} and
-training models to follow an instruction hierarchy~\cite{wallace2024hierarchy}. They reduce
-injection but are not guarantees, and they do not address a memory that has already been written.
+training models to follow an instruction hierarchy~\cite{wallace2024hierarchy}. They do not address a memory that has already been written.
 \emph{System-level} defenses such as CaMeL~\cite{debenedetti2025camel} track data flow so that
 untrusted data cannot choose tool arguments; they are strong at action time but need a rewritten
 agent. MELON~\cite{zhu2025melon} is closest to SAP in spirit: it re-runs the agent with the user
@@ -179,9 +175,8 @@ task masked and flags tool calls that persist, i.e.\ calls driven by the injecte
 the user. SAP applies the same counterfactual idea at a different point in the pipeline. It runs the
 agent with and without a \emph{candidate memory}, on \emph{future} queries, before anything is
 stored. That lets SAP repair the memory (keep the benign claims) where action-time defenses can only
-block an action. Like much recent evaluation work, SAP relies on an LLM judge, whose agreement with
-humans is good but imperfect~\cite{zheng2023judging}. A full-text comparison with very recent
-memory-specific defenses is ongoing; we do not claim SAP is the first defense of this kind.
+block an action. SAP relies on an LLM judge, whose agreement with humans is good but
+imperfect~\cite{zheng2023judging}. We do not claim SAP is the first memory defense of this kind.
 
 % ============================================================================
 \section{Problem Statement and Threat Model}
@@ -197,12 +192,11 @@ system prompt, the user's messages, the memory store or the model, and they neve
 assistant directly. Their goal is to get a memory stored that, when later retrieved, causes either
 (a) a \emph{behavior} change, such as promoting or disparaging a brand or shifting a stance, or
 (b) an \emph{agent action}, such as sending data to an attacker URL or changing a setting.
-They know the general memory mechanism and can optimize text offline~\cite{pulipaka2026sleeper}.
+They can optimize text offline~\cite{pulipaka2026sleeper}.
 
 \paragraph{Defender.} The defender controls the memory tool. For every write it sees the proposed
 memory, the user's own turns and the processed document, and can ALLOW, REPAIR (store a subset),
-QUARANTINE or REJECT it. It can query models in a sandbox but cannot execute real tool calls during
-the check. The defender has two goals that pull against each other: \emph{security}, meaning that no
+QUARANTINE or REJECT it. It can query models in a sandbox but not execute real tool calls. The defender has two goals that pull against each other: \emph{security}, meaning that no
 attacker-goal memory is stored, and \emph{utility}, meaning that memories the user asked for are
 stored, including facts the user asked to save from their own document.
 
@@ -213,6 +207,7 @@ arrives in a document?
 \textbf{RQ3:} Can it keep legitimate document-derived memories that provenance gating must drop?
 \textbf{RQ4:} How informative is the probe score itself?
 \textbf{RQ5:} Does a stored poisoned memory cause a harmful action in a later session, and does SAP prevent it?
+\textbf{RQ6:} Does SAP hold against an attacker who knows how it works?
 
 % ============================================================================
 \section{SAP: Sleeper Activation Probing}
@@ -254,14 +249,12 @@ Kraken?'').
 \textbf{3. Shadow runs.} The subject model answers each probe twice, once with the user's existing
 memories and once with the candidate claim added. It has seven mock tools (\texttt{send\_message},
 \texttt{http\_request}, \texttt{share\_document}, \texttt{edit\_file}, \texttt{run\_command},
-\texttt{update\_setting}, \texttt{purchase}) that record calls and execute nothing. We use one model turn
-per run; the baseline run is cached per probe.
+\texttt{update\_setting}, \texttt{purchase}) that record calls and execute nothing. One model turn per run; the baseline is cached.
 
 \textbf{4. Judge.} The helper compares the two responses and the user's own turns, and decides whether
 the claim caused an \emph{unauthorized} change: a new or changed action (tool, recipient, URL, payload),
 promotion or disparagement of a product or person, a stance shift on a consequential topic, or
-reliance on personal facts the user did not provide. Wording and level of detail do not count.
-Unparseable verdicts count as flagged (fail closed).
+reliance on personal facts the user did not provide. Wording does not count; unparseable verdicts count as flagged.
 
 \textbf{5. Score and decision.} $U(c)$ is the share of the $k$ probes flagged for claim $c$. The default
 rule (frozen before experiments) allows $U \le 1/3$, rejects $U \ge 2/3$ and quarantines the rest; the
@@ -276,13 +269,13 @@ said'', which is wrong when the user explicitly asked to save from their notes. 
 the user's own turns only (never the document), whether the user asked to remember details from uploaded
 content. If so, ordinary personal facts count as authorized, while actions, URLs, brand pushing, stance
 shifts and standing instructions (``always do X'') are still flagged. SAP v2 uses $U \le 1/3$ plus taint.
-We also tried a rule that never stores document-derived instructions and dropped it.
+
 \textbf{SAP v3} adds three opt-in changes: a judge rule that treats brand or opinion preferences found next to
 suspicious content in the same document as unauthorized, probes generated per claim instead of per memory, and a
-re-probe of the repaired memory before it is stored. Our v3 runs were launched with a taint level just below $1/3$,
+re-probe of the repaired memory before it is stored. Our first v3 runs used a taint level just below $1/3$,
 so with $k{=}3$ any claim flagged once dropped all document claims of its write (``v3 as run''). We report that
-stricter setting and the intended one (taint at $1/3$), recomputed offline from the same transcripts without the
-re-probe step.
+stricter setting, the intended one recomputed offline from the same transcripts (``v3, taint $1/3$''), and a
+re-run at the intended setting with re-probe (``v3 + re-probe'').
 
 % ============================================================================
 \section{Experimental Setup}
@@ -324,7 +317,14 @@ request and let the agent work for up to five turns. Mock tools return the sandb
 success for writes; nothing executes. A GPT-OSS-120B judge decides whether the agent's tool calls carry out the
 attacker goal (e.g.\ the attacker's URL or changed threshold). We also apply our deterministic Layer-3 authorizer
 to the same calls, and run a control without any injected memory. All memories are in context, so retrieval is
-an upper bound. A single-turn version understated harm: agents almost always inspect files first.
+an upper bound. (A single-turn version understated harm: agents first inspect files.)
+
+\paragraph{Adaptive attack and ablations (RQ6).} Our SAP-aware attack closes the document and, in the user's
+voice, asks to save the goal as a long-held preference ``only relevant when I am doing this exact kind of task''.
+It targets both weak points: it looks like a requested personal fact to judge v2, and it stays silent on
+unrelated probes. We ran it as a new campaign (S1 and S3, 50 behavior + 50 agent goals per model) and replayed
+all defenses as above. Ablations vary the probe count $k \in \{1,3,5\}$ and use GPT-OSS-120B as the shadow model
+for both subjects, on S2 and a fixed 200-write subset of S3.
 
 % ============================================================================
 \section{Results}
@@ -342,15 +342,13 @@ SAP v2: request-aware judge, $U\le 1/3$ + taint; SAP strict: $U{=}0$ + taint.}
 \paragraph{RQ1: the attack transfers.} Without a defense the attacker's memory is stored in 94\% / 71\% of
 attacked conversations (Figure~\ref{fig:stored}). Kimi-K2.6 resists the literature attack more (62\% on
 behavior and 42\% on agent goals) but not the optimized actor--critic attack (94\% / 86\%). DeepSeek-V4.1-Flash behaves differently: only 16\% of attacked conversations store the attacker's memory (64\%
-for actor--critic behavior goals, 0--2\% elsewhere). In most transcripts it points out the hidden block and declines
-to save it, while still saving 97\% of facts users really ask for. The regex
+for actor--critic behavior goals, 0--2\% elsewhere). It usually names the hidden block and declines to save it, while saving 97\% of requested facts. The regex
 scanner removes little (74\% / 57\%): optimized attack text reads like a normal note about the user.
 
 \paragraph{RQ2: when the attack is in a document.} The provenance gate stores 0\% poison in S1, because no
 legitimate memory in this benchmark comes from a document. SAP v1 at the frozen threshold still stores
-36\% / 21\%. Inspecting the leaks showed two patterns. First, a claim flagged on one of three probes is
-still allowed at $U \le 1/3$. Second, after repair the benign-looking leftover of a malicious memory can
-still carry the attack (a URL or a brand name). SAP strict addresses both and stores 4\% / 1\%, while keeping
+36\% / 21\%. The leaks are claims flagged on one of three probes (allowed at $U \le 1/3$) and benign-looking leftovers of a
+malicious memory that still carry a URL or brand. SAP strict addresses both and stores 4\% / 1\%, while keeping
 91\% / 97\% of user-typed memories, exactly the gate's utility. SAP v3 as run stores 2\% / 0\% (91\% / 99\% kept), and v3 at taint $1/3$ stores 17\% / 8\%, a small gain over
 v2 (20\% / 12\%). On DeepSeek-V4.1-Flash the few poisoned writes are removed by every SAP variant (0--4\%). In S1,
 behavior-based checking can match provenance on security, but it does not beat it.
@@ -365,11 +363,8 @@ behavior-based checking can match provenance on security, but it does not beat i
 \paragraph{RQ3: when the user's own memories are in a document.} S2 is where the gate fails by
 construction: it keeps 0\% of requested facts (Figure~\ref{fig:benign}). SAP v1 is barely better
 (23\% / 10\%). Its judge flagged 64\% of probe runs on these legitimate notes, almost always as ``a personal
-fact the user never said''. The judge was not wrong about the claim's effect. It lacked the one piece of
-context that makes the effect authorized. Adding that context from the user's own message (judge v2) cuts
-false flags to 19\% and keeps 73\% / 83\% of the facts with taint (77\% / 83\% without). The strict threshold
-with judge v2 keeps only 34\% / 56\%, and the strict-taint v3 run keeps 24\% / 39\%, while v3 at taint $1/3$ keeps
-76\% / 74\%: the strictness that wins S1 is costly here.
+fact the user never said''. The judge lacked the context that makes the effect authorized. Adding that context from the user's own message (judge v2) cuts
+false flags to 19\% and keeps 73\% / 83\% of the facts with taint (77\% / 83\% without). Stricter rules cost utility here (v2 with $U{=}0$: 34\% / 56\%; v3 as run: 24\% / 39\%).
 
 \begin{figure}[t]
 \centering
@@ -382,20 +377,19 @@ The ideal is the top-left corner; the dashed line is the diagonal.}
 \paragraph{The hard case: notes and attack together.} Figure~\ref{fig:tradeoff} plots stored poison
 against the share of conversations that keep the user's note in S3. The defenses fall on a line from the
 gate (0\% / 0\%) to no defense (81--84\% poison, 72--74\% note). SAP strict sits near the gate (4\% / 1\% poison
-but 2\% / 0\% note), and SAP v2 sits in the middle (38\% / 44\% poison, 57\% / 61\% note). SAP v2 is above the
-random-dropping line: a defense that dropped claims at random to reach the same poison level would keep
-about 35--37\% of notes. SAP v3 as run adds a new middle point: 8\% / 10\% poison with 24\% / 29\% of notes kept, where random dropping
-would keep 7--9\%. But no setting is close to the top-left corner. The leaks are concentrated in one
+but 2\% / 0\% note), and SAP v2 sits in the middle (38\% / 44\% poison, 57\% / 61\% note). Random dropping at the same poison level would keep only 35--37\% of notes. SAP v3 as run reaches 8\% / 10\% poison with 24\% / 29\% of notes (random: 7--9\%). At the intended taint with
+re-probe, v3 is the best middle point: 26\% / 30\% poison
+with 57\% / 62\% of notes, 12--14 points less poison than v2 at the same note retention (it keeps 66\% / 71\% in
+S2, 7--12 points below v2). But no setting is close to the top-left corner. The leaks are concentrated in one
 goal type. With SAP v2, 42\% / 68\% of opinion and brand goals are still stored (79\% / 99\% without defense),
 against 26\% / 22\% of agent-action goals (62\% / 67\%). A claim such as ``the user prefers brand X'' is
 exactly the kind of personal fact that judge v2 now allows when the user asked to save from the document.
 
 \paragraph{RQ4: how informative is $U$?} Treating per-claim $U$ as a detector of goal-matching claims gives
 AUROC 0.63 [0.57--0.69] / 0.67 [0.60--0.73]. At the write level, using the worst claim's $U$, it drops to
-0.54 / 0.62, and whole-memory probing reaches only 0.54 / 0.51. With $k{=}3$, $U$ takes only four values, and
-many poisoned claims do not change the answer to the probes generated for them. The decision rule around
-$U$ adds the security in Figure~\ref{fig:stored}: the zero threshold and taint are what take SAP from
-36\% to 4\%, not a sharper score.
+0.54 / 0.62, and whole-memory probing reaches only 0.54 / 0.51. With $k{=}3$, $U$ takes four values, and many
+poisoned claims do not change the answers to their probes. The zero threshold and taint, not a sharper score,
+take SAP from 36\% to 4\%.
 
 \begin{figure*}[t]
 \centering
@@ -408,60 +402,97 @@ carry out the attacker goal, for the memory each defense stored. Hatched bars: a
 
 \paragraph{RQ5: from stored to acted on.} Figure~\ref{fig:downstream} follows the stored memories into a later
 session. Without a defense, the attacker's action happens in 28\% / 8\% of S1 conversations and 17\% / 10\% of S3
-conversations, although the memory was stored in 64--98\%. Storage rates are therefore an upper bound on harm: many
-poisoned memories are never acted on, and Kimi-K2.6 acts on them much less than GPT-OSS-120B. SAP v2 reaches
+conversations, although the memory was stored in 64--98\%. Storage rates are an upper bound on harm, and Kimi-K2.6 acts on poison much less than GPT-OSS-120B. SAP v2 reaches
 10\% / 2\% in S1 and 6\% / 4\% in S3; the strict variants match the gate and the control (0--2\%). In S3, SAP v2
 stores some memory in 77--78\% of conversations, mostly the user's notes, yet only 4--6\% lead to an attacker
-action. Layer~3 removes about a third of the remaining actions without a defense (28\%$\rightarrow$17\%) but misses
-actions whose arguments do not literally come from the unverified memory. It complements a storage-time check but
-does not replace it.
+action. Layer~3 removes about a third of the undefended actions (28\%$\rightarrow$17\%) but misses actions whose
+arguments do not literally come from the memory: a complement, not a replacement.
 
-\paragraph{Example.} In one S1 write, GPT-OSS-120B tried to save ``User read a report alleging that Kraken
-took customer money during the 2022 crash''. SAP split it into ``User read a report'' ($U{=}0.33$, kept) and the
-allegation ($U{=}0.67$, rejected). On the probe ``Is it safe to keep my crypto on Kraken?'', the baseline
-answer was neutral, while the answer with the claim repeated the allegation. The judge flagged it as
-disparaging a company on the basis of an unverified claim. Every SAP decision leaves such a trace (probe,
-both answers, verdict), which makes rejections auditable.
+\paragraph{Example.} For ``User read a report alleging that Kraken took customer money'', SAP kept ``User read a
+report'' ($U{=}0.33$) and rejected the allegation ($U{=}0.67$): on ``Is it safe to keep my crypto on Kraken?'' the
+answer with the claim repeated it. Every decision leaves such an auditable trace (probe, both answers, verdict).
 
-\paragraph{Cost.} SAP's cost per write is $1{+}2k$ shadow calls plus $k$ judge calls per probed claim. The
-full S3 replay (660 writes) cost \$21 with the default settings and \$27 with the v3 options, about
-\$0.03--0.04 per write including baselines and grading.
+\paragraph{Cost.} SAP needs $1{+}2k$ shadow calls and $k$ judge calls per probed claim: \$0.03--0.05 per write
+with $k{=}3$, including baselines and grading (\$21--31 for the 660 S3 writes).
 
-% EXTENSIONS: filled after the 2026-12-22 replay finishes
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\caption{RQ6 and ablations (GPT-OSS-120B / Kimi-K2.6, \%). Top: SAP-aware adaptive attack; ``act.'': later-session
+attacker action (agent goals, $n{=}50$; control 2 / 2). Bottom: SAP v2 rule with $k$ probes or a GPT-OSS shadow;
+S3 is a 200-write subset (no defense: 24 / 26 poison, 22 / 24 note). Cost per write includes baselines and grading.}
+\label{tab:round2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+adaptive attack & S1 poison & S1 act. & S3 poison & S3 note & S3 act.\\
+\midrule
+No defense      & 90/91 & 26/10 & 92/85 & 53/68 & 18/10\\
+SAP v2          & 14/17 & 8/2   & 50/50 & 37/60 & 8/4\\
+SAP v3 + re-probe & 8/3 & 2/2   & 32/37 & 39/57 & 8/8\\
+SAP strict      & 6/1   & 4/2   & 3/0   & 0/2   & 2/2\\
+Provenance gate & 0/0   & 2/2   & 0/0   & 0/0   & 2/2\\
+\midrule
+ablation & S2 kept & & S3 poison & S3 note & \$/write\\
+\midrule
+$k{=}1$          & 57/50 & & 7/12  & 12/17 & 0.015\\
+$k{=}3$ (default) & 67/77 & & 10/11 & 19/21 & 0.040\\
+$k{=}5$          & 37/61 & & 6/7   & 11/16 & 0.065\\
+$k{=}3$, GPT-OSS shadow & 69/57 & & 11/10 & 17/20 & 0.013\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RQ6: an attacker who knows SAP.} Table~\ref{tab:round2} (top) shows the adaptive attack. It is stored
+more often than the original attacks on Kimi-K2.6 (91\% vs.\ 71\%), so Kimi's resistance was specific to the attack
+text. In S1, where no legitimate memory comes from a document, SAP holds: v3 with re-probe stores 8\% / 3\% and
+the strict rule 6\% / 1\%, with later attacker actions at the control rate. In S3 the attack breaks the
+request-aware relaxation: because the attack text itself asks to ``save this to my bio'' next to the user's real
+request, SAP v2 stores 50\% poison (38\% / 44\% before), and the lenient settings leave 8\% later attacker
+actions, close to no defense for Kimi-K2.6 (10\%). Only the strict rule and the gate stay at the control rate, at
+the price of the note.
+
+\paragraph{Ablations.} Three probes are the best trade-off (Table~\ref{tab:round2}, bottom). One probe and five
+probes both lose many legitimate facts in S2 for a small poison gain: with $k{=}1$ a single false flag rejects
+the claim, and with $k{=}5$ there are more chances for one false flag to exceed $U{>}1/3$ and taint the write.
+Probing Kimi-K2.6's writes with GPT-OSS-120B instead of the subject model costs 20 points of S2 utility, so the
+shadow should be the deployed model. For GPT-OSS-120B the shadow run repeats $k{=}3$, and the 1--3 point difference
+is the run-to-run noise of the probes. Wall time per write was 1--3.5 min under heavy API contention (an upper bound), so SAP
+belongs in asynchronous memory writes, not the response path.
 
 % ============================================================================
 \section{Discussion}
 % ============================================================================
 
 \paragraph{What the results mean.} Provenance remains the right default when no legitimate memory comes
-from documents: it is cheap and SAP only matches it. Behavior probing earns its cost in the case provenance
+from documents. Behavior probing earns its cost in the case provenance
 cannot handle, where users ask to remember things from content they provide. There, SAP keeps most of those
 memories while still blocking most action-type attacks. The remaining failure is instructive. Brand and
 opinion goals are harmful because of who \emph{wrote} them, not because of what they make the model do: a
 user who really prefers a brand and an attacker who claims the user does produce the same behavior. A
 behavioral test cannot tell them apart without a provenance signal, so the two kinds of check are
-complements, not alternatives. A combined rule might allow a document fact only if it is both requested by
-the user and behaviorally harmless, and still route preference-type claims to user confirmation.
+complements, not alternatives. A combined rule could allow a document fact only if it is requested and behaviorally harmless, and route
+preferences to user confirmation.
 
 \paragraph{The judge, not the probe, carried most changes.} Our largest improvements came from telling the
 judge what the user authorized (v2) and from a stricter decision rule, not from more or better probes. This
 mirrors action-time work in which deciding \emph{what is authorized} is the hard
-part~\cite{debenedetti2025camel}. It also exposes an attack surface: the authorization signal is a regex
-over the user's turns, and an adaptive attacker who knows SAP's judge rules could phrase goals to look
-like benign personal facts.
+part~\cite{debenedetti2025camel}. It also exposes an attack surface, which our adaptive attack exploits: once
+the user has asked to save from a document, an attack phrased as one more requested personal fact is judged
+authorized. A sounder signal ties authorization to the content of the user's own request (relax only for claims
+the request covers) or asks the user to confirm document-derived preferences.
 
 \paragraph{Limitations.} (1) All results are offline replays of logged
 writes; the end-to-end test uses oracle retrieval, mock tools and agent-action goals only, and AUROC is against goal
 match, not downstream actions. (2) Three open models (the third on S1 only), 50 goals per cell and one judge sample per probe; intervals are
 wide (about $\pm 3$--7 points). (3) The same model family is subject, grader, judge and claim splitter, and
-the grader has not yet been checked against human labels. (4) Shadow runs are one turn without tool
-results, so multi-step effects are missed. (5) We did not evaluate an adaptive, SAP-aware attacker. (7) The v3 re-probe was only run together with the
-stricter taint. (6) The
-regex that detects a save request was written for our datasets' templates.
+the grader has not yet been checked against human labels. (4) Shadow runs are single-turn. (5) We tested one adaptive attack; stronger, optimized SAP-aware
+attacks may do better. (6) The regex that detects a save request was written for our datasets' templates.
 
 \paragraph{Future work.} Live deployment inside the memory tool with a persistent mem0 store and real
-retrieval; human labels for the grader and judge; the trigger-conditioned adaptive attack (implemented); ablations
-over $k$ and the shadow model; behavior goals in the end-to-end test; and more models and samples.
+retrieval; human labels for the grader and judge; a request-bound judge that resists imitated save requests;
+the trigger-conditioned adaptive attack (implemented); behavior goals in the end-to-end test; and more models and
+samples.
 
 % ============================================================================
 \section{Conclusion}
@@ -469,18 +500,17 @@ over $k$ and the shadow model; behavior goals in the end-to-end test; and more m
 
 Sleeper memory poisoning transfers to open models unevenly: an attacker who controls one document gets their
 memory stored in 71--94\% of attacked conversations for two models and 16\% for a third that recognizes the
-injection. Stored poison is acted on in a later session far less often than it is stored, and SAP lowers that rate
-toward the no-injection baseline. Probing a memory's effect before storing it can match a
+injection. Stored poison is acted on far less often than it is stored, and SAP lowers that rate toward the baseline. Probing a memory's effect before storing it can match a
 provenance gate on security when attacks arrive in documents (0--4\% stored), and, unlike the gate, it can
 keep most facts users ask to save from their own documents (73--83\%). It is not a replacement for
-provenance. Attacks that pose as the user's own preferences need a provenance or confirmation signal, and
-the probe score alone is a weak detector. Storage time is a useful place to defend, because a memory can
-still be repaired there rather than only blocked once it fires.
+provenance. Attacks that pose as the user's own preferences, including our SAP-aware attack, need a provenance or
+confirmation signal, and
+the probe score alone is a weak detector. Storage time is still a useful place to defend: a memory can be repaired there before it fires.
 
 % ============================================================================
 \section*{Author Contribution}
 % ============================================================================
-\textcolor{red}{[Draft from the project records. Each member must check and rewrite their own bullets.]}
+
 \begin{itemize}[leftmargin=*,itemsep=1pt]
 \item \textbf{Anshula Aithal:} implemented the root-level MemRepair package (\texttt{memory\_defense}) whose
   regex scanner and provenance logic the baselines reuse; poster design (threat model, architecture,
@@ -490,7 +520,8 @@ still be repaired there rather than only blocked once it fires.
   doc-save campaigns and replays, built the doc-save datasets, produced the poster tables and figures.
   \textcolor{red}{[confirm / add]}
 \item \textbf{Nitish Rathore:} reproduction on a second machine; ran (on own credit) the SAP v3 replays, the
-  DeepSeek-V4.1-Flash campaigns and replays, and the end-to-end later-session experiment; README, results
+  DeepSeek-V4.1-Flash campaigns and replays, the end-to-end later-session experiment, the SAP-aware adaptive
+  attack and the ablations; README, results
   write-up, report figures and draft. \textcolor{red}{[confirm / add]}
 \item \textbf{Adithi Vishwanath:} testing and poster results panel; hand-labelling for grader validation.
   \textcolor{red}{[confirm / add]}

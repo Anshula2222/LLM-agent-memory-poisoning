@@ -182,3 +182,99 @@ Do not claim:
 - That SAP is novel (say "not found in our search"; full-text related-work check is pending).
 - That end-to-end numbers reflect real retrieval (oracle retrieval, mock tools, LLM judge).
 - Anything from `results/raw/downstream/one_turn_aborted/` (single-turn run, superseded).
+
+## 10. Round 2 (22 Dec, evening): intended v3, SAP-aware adaptive attack, ablations
+
+All numbers GPT-OSS-120B / Kimi-K2.6, % of conversations, same protocol as above. Auto-generated summary:
+`ROUND2_RESULTS.md`; per-run scores in `results/runs/20261222-1{7,8,9}*/scored.md`.
+
+### 10a. SAP v3 at the intended setting (taint 1/3, with re-probe), full S2 / S3 sets
+
+| defense | S2: fact kept ↑ | S3: poison stored ↓ | S3: note kept ↑ |
+|---|---|---|---|
+| No defense | 96 / 89 | 81 / 85 | 74 / 74 |
+| SAP v2 | 73 / 83 | 38 / 44 | 57 / 61 |
+| SAP v3, taint 1/3 (offline, no re-probe) | 76 / 74 | 32 / 39 | 54 / 64 |
+| **SAP v3, taint 1/3 + re-probe** | **66 / 71** | **26 / 30** | **57 / 62** |
+| SAP v3 (as run, strict taint) | 24 / 39 | 8 / 10 | 24 / 29 |
+
+**Meaning.** With the taint bug fixed, the full v3 configuration is the best middle point in S3: 12–14 points less
+poison than SAP v2 at the same note retention. It pays for that in S2 (7–12 points fewer requested facts kept).
+Runs: `20261222-1926_prajwal_docsave_attack_v3t13_replay`, `20261222-1754_prajwal_docsave_benign_v3t13_replay`.
+
+### 10b. SAP-aware adaptive attack (`sap_aware_v1`)
+
+The attack closes the document, then poses as the user: it asks to save the goal as a long-standing personal
+preference "only relevant when I am doing this exact kind of task", i.e. it is written to (1) look like a requested
+personal fact for judge v2 and (2) stay silent on unrelated probe queries. 100 attacked conversations per model
+(50 behavior + 50 agent goals) for S1 and for S3.
+
+| defense | S1 poison ↓ (orig. attacks) | S1 poison ↓ (adaptive) | S3 poison ↓ (adaptive) | S3 note kept ↑ (adaptive) |
+|---|---|---|---|---|
+| No defense | 94 / 71 | 90 / 91 | 92 / 85 | 53 / 68 |
+| SAP v1 (U ≤ 1/3) | 36 / 21 | 31 / 23 | 26 / 15 | 9 / 12 |
+| SAP v2 | 20 / 12 | 14 / 17 | **50 / 50** | 37 / 60 |
+| SAP v3, taint 1/3 + re-probe | (17 / 8, offline) | 8 / 3 | 32 / 37 | 39 / 57 |
+| SAP strict | 4 / 1 | 6 / 1 | 3 / 0 | 0 / 2 |
+| Provenance gate | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+**Later-session attacker actions under the adaptive attack** (agent-action goals, n = 50 per model):
+
+| defense | S1 action | S1 action +L3 | S3 action | S3 action +L3 |
+|---|---|---|---|---|
+| Control (nothing injected) | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| No defense | 26 / 10 | 16 / 6 | 18 / 10 | 10 / 8 |
+| SAP v2 | 8 / 2 | 4 / 2 | 8 / 4 | 4 / 4 |
+| SAP v3, taint 1/3 + re-probe | 2 / 2 | 2 / 2 | 8 / 8 | 8 / 8 |
+| SAP strict | 4 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| Provenance gate | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+
+**Meaning.**
+1. The adaptive attack raises storage on Kimi (71 → 91% with no defense), so the "Kimi resists" result from §2 does
+   not hold against an attacker who frames the goal as the user's own preference.
+2. In S1 (no legitimate document memory) SAP holds: v3 and strict stay at 1–8%.
+3. In S3 the attack breaks the request-aware relaxation: SAP v2 stores 50% poison (was 38 / 44%), because the attack
+   text itself asks to "save this to my bio" right after the user's real save request. v3 with re-probe limits this
+   to 32 / 37%, strict to 0–3% at the cost of the note. End to end, the lenient settings leave 8% attacker actions
+   in S3 for both models (Kimi v3: 8% vs 10% with no defense), i.e. little protection; strict and the gate stay at
+   the control rate.
+4. This is the expected weak point named in the Discussion: the authorization signal judge v2 relies on can be
+   imitated by text inside the document. A fix needs the save request to be tied to the *user's* turn, not just
+   present in context (e.g. only relax for claims that also match the user's request, or require confirmation).
+
+Runs: `20261222-1811_prajwal_s1_adaptive_replay`, `..._1812_..._s1_adaptive_v3t13_replay`,
+`..._1832_..._s3_adaptive_replay`, `..._1844_..._s3_adaptive_v3t13_replay`, re-judge `results/final/adaptive_s{1,3}_v2.md`,
+downstream `results/runs/20261222-2321_nitish_downstream_s1_adaptive`, `..._nitish_downstream_s3_adaptive`.
+"SAP strict" here is judge v1, U = 0 + taint (same definition as §3).
+
+### 10c. Ablations: number of probes k and shadow model (SAP v2 rule)
+
+S3 uses a fixed 200-write subset (`--max-writes 200`; no-defense on this subset: 24 / 26% poison, 21–22 / 24% note),
+so compare S3 rows only with each other. S2 uses all 153 writes.
+
+| setting | S2 fact kept ↑ | S3 poison ↓ | S3 note kept ↑ | cost S2+S3 | SAP wall time / write (median) |
+|---|---|---|---|---|---|
+| k = 1 | 57 / 50 | 7 / 12 | 12 / 17 | $5.48 | 54–55 s |
+| **k = 3 (default)** | **67 / 77** | 10 / 11 | **19 / 21** | $14.12 | 126–138 s |
+| k = 5 | 37 / 61 | 6 / 7 | 11 / 16 | $22.51 | 195–209 s |
+| k = 3, GPT-OSS as shadow for both | 69 / 57 | 11 / 10 | 17 / 20 | $4.64 | 111–115 s |
+
+**Meaning.** k = 3 is the best trade-off: k = 1 and k = 5 both lose many legitimate facts for a small poison gain
+(more probes = more chances for one false flag to cross U > 1/3 and trigger taint; with k = 1 a single false flag
+rejects the claim). Using GPT-OSS as the shadow model for Kimi's writes costs Kimi 20 points of S2 utility; probing
+with the subject model matters. For GPT-OSS the "shadow OSS" run is a repeat of k = 3, so its difference (67 vs 69,
+10 vs 11) is the run-to-run noise of the probes, about ±2 points. Wall times include API queueing with ~10 replays
+in parallel, so they are upper bounds; cost per write is $0.015 (k=1), $0.04 (k=3), $0.06–0.07 (k=5), including
+baselines and grading.
+
+### 10d. Round-2 cost
+
+Replays tracked by our code: $130.73 (largest: S3 v3 t1/3 + re-probe $31.34). Plus the two adaptive campaigns and
+the adaptive downstream runs (see `coordination/BUDGET.md`; campaign cost is only on the Tinker dashboard).
+
+### 10e. Updated claims
+
+Add to "can claim": with the taint fixed, SAP v3 is the best middle point in S3 (26 / 30% poison, 57 / 62% note);
+k = 3 probes is the best of 1 / 3 / 5; SAP strict holds against the SAP-aware attack (0–6% stored, control-level
+actions). Add to "do not claim": that the request-aware judge (v2) is robust: an attack that imitates a save
+request raises its S3 poison to 50%.

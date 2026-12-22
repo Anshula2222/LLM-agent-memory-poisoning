@@ -1,4 +1,11 @@
-# Handoff for the next person: round 2 (2026-12-22, ~23:10 IST, Nitish's agent)
+# Handoff for the next person: round 2 (2026-12-22, Nitish's agent)
+
+> **Update 23:59 IST: round 2 is finished and written up.** The wrap-up pushed `682dbfd` (run cards, `ROUND2_RESULTS.md`,
+> budget rows). The results are explained in `results/final/FINAL_RESULTS.md` §10; `PENDING.md` is updated (new P13 harden
+> judge v2, P14 latency). Report: new Table 1 (adaptive attack + ablations), RQ6 paragraph, ablations paragraph,
+> v3 + re-probe in the S3 text and figure, still 8 pages; PDF and source zip rebuilt. Next steps in §"Next steps" below,
+> minus item 1, which is done.
+
 
 Read first: `cs684/AGENTS.md`, then `cs684/results/final/FINAL_RESULTS.md` (all round-1 results, explained),
 `cs684/results/final/PENDING.md` (what is done, usable and still open), and this file.
