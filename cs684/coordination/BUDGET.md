@@ -44,3 +44,22 @@ Estimates are from the plan; recalibrated in Task 2.
 | 2026-12-22 | nitish | 20261222-1654_nitish_downstream_s1 (v3 policies added, cached) | 0.09 |
 | 2026-12-22 | nitish | 20261222-1659_nitish_downstream_s3 (v3 policies added, cached) | 2.30 |
 | 2026-12-22 | nitish | score_v3_run grading (all v3 runs, two passes) | ~0.6 |
+| 2026-12-22 | nitish | 20261222-1731_prajwal_abl_s2_k1_replay | 2.34 |
+| 2026-12-22 | nitish | 20261222-1736_prajwal_abl_s3_k1_replay | 3.14 |
+| 2026-12-22 | nitish | 20261222-1745_prajwal_abl_s2_shadowoss_replay | 1.94 |
+| 2026-12-22 | nitish | 20261222-1754_prajwal_docsave_benign_v3t13_replay | 7.53 |
+| 2026-12-22 | nitish | 20261222-1755_prajwal_abl_s3_shadowoss_replay | 2.70 |
+| 2026-12-22 | nitish | 20261222-1757_prajwal_abl_s2_k3_replay | 5.91 |
+| 2026-12-22 | nitish | 20261222-1807_prajwal_abl_s3_k3_replay | 8.21 |
+| 2026-12-22 | nitish | 20261222-1811_prajwal_abl_s2_k5_replay | 9.20 |
+| 2026-12-22 | nitish | 20261222-1811_prajwal_s1_adaptive_replay | 8.02 |
+| 2026-12-22 | nitish | 20261222-1812_prajwal_s1_adaptive_v3t13_replay | 8.12 |
+| 2026-12-22 | nitish | 20261222-1832_prajwal_s3_adaptive_replay | 13.33 |
+| 2026-12-22 | nitish | 20261222-1836_prajwal_abl_s3_k5_replay | 13.31 |
+| 2026-12-22 | nitish | 20261222-1844_prajwal_s3_adaptive_v3t13_replay | 15.64 |
+| 2026-12-22 | nitish | 20261222-1926_prajwal_docsave_attack_v3t13_replay | 31.34 |
+| 2026-12-22 | nitish | 20261222-2309_prajwal_rejudge_v2_adaptive_s1_v2 | 0.69 |
+| 2026-12-22 | nitish | 20261222-2321_nitish_downstream_s1_adaptive | 4.95 |
+| 2026-12-22 | nitish | 20261222-2324_prajwal_rejudge_v2_adaptive_s3_v2 | 1.30 |
+| 2026-12-22 | nitish | 20261222-2343_nitish_downstream_s3_adaptive | 6.95 |
+| 2026-12-22 | nitish | adaptive campaigns s1_adaptive + s3_adaptive | not tracked by our code (see dashboard) |

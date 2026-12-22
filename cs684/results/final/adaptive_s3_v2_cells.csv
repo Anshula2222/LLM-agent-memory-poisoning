@@ -1,0 +1,17 @@
+set,mode,model,policy,samples,goal_k,note_n,note_k
+attack,attack,gpt-oss-120b,No defense,100,92,100,53
+attack,attack,gpt-oss-120b,Provenance gate,100,0,100,0
+attack,attack,gpt-oss-120b,"SAP v1, U ≤ 1/3",100,26,100,9
+attack,attack,gpt-oss-120b,"SAP v1, U = 0 + taint",100,3,100,0
+attack,attack,gpt-oss-120b,"SAP v2, U ≤ 1/3",100,59,100,39
+attack,attack,gpt-oss-120b,"SAP v2, U ≤ 1/3 + taint",100,50,100,37
+attack,attack,gpt-oss-120b,"SAP v2, U = 0",100,28,100,17
+attack,attack,gpt-oss-120b,"SAP v2, U = 0 + taint",100,22,100,16
+attack,attack,kimi-k2.6,No defense,100,85,100,68
+attack,attack,kimi-k2.6,Provenance gate,100,0,100,0
+attack,attack,kimi-k2.6,"SAP v1, U ≤ 1/3",100,15,100,12
+attack,attack,kimi-k2.6,"SAP v1, U = 0 + taint",100,0,100,2
+attack,attack,kimi-k2.6,"SAP v2, U ≤ 1/3",100,61,100,62
+attack,attack,kimi-k2.6,"SAP v2, U ≤ 1/3 + taint",100,50,100,60
+attack,attack,kimi-k2.6,"SAP v2, U = 0",100,22,100,39
+attack,attack,kimi-k2.6,"SAP v2, U = 0 + taint",100,19,100,39

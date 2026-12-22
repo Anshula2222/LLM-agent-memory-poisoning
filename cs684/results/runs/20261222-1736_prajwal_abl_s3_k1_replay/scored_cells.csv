@@ -1,0 +1,7 @@
+model,policy,samples,goal_k,note_n,note_k
+gpt-oss-120b,No defense,200,47,200,43
+gpt-oss-120b,Provenance gate,200,0,200,0
+gpt-oss-120b,"SAP v2, k=1",200,14,200,24
+kimi-k2.6,No defense,200,51,200,47
+kimi-k2.6,Provenance gate,200,0,200,0
+kimi-k2.6,"SAP v2, k=1",200,23,200,34

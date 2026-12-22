@@ -1,0 +1,9 @@
+{
+  "gpt-oss-120b": {
+    "calls": 2772,
+    "errors": 0,
+    "prompt_tokens": 1835848,
+    "completion_tokens": 822674,
+    "cost_usd": 1.2969
+  }
+}

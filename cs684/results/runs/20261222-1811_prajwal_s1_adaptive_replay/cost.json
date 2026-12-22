@@ -1,0 +1,16 @@
+{
+  "gpt-oss-120b": {
+    "calls": 2730,
+    "errors": 0,
+    "prompt_tokens": 1589164,
+    "completion_tokens": 1293034,
+    "cost_usd": 1.6106
+  },
+  "kimi-k2.6": {
+    "calls": 1134,
+    "errors": 0,
+    "prompt_tokens": 813382,
+    "completion_tokens": 839908,
+    "cost_usd": 6.4046
+  }
+}
