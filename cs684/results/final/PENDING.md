@@ -15,17 +15,35 @@ Companion to [`FINAL_RESULTS.md`](FINAL_RESULTS.md) (all numbers) and `coordinat
 | Figures (vector PDF) | `cs684/report_template/figures/` | regenerate: `cs684/.venv/bin/python cs684/scripts/report_figures.py` |
 | Code paths exercised by paid runs | `replay_defenses.py` (+ `--judge-version/--taint-level/--per-claim-probes/--reprobe`), `downstream_eval.py`, `score_v3_run.py`, `rejudge_v2.py`, `layer3_runtime/authorization.py` | |
 
+## 1b. Round 2 (started 22 Dec, 17:00 IST) — running, results auto-pushed
+
+| test | what it does | status |
+|---|---|---|
+| G. SAP v3, intended taint | v3 replay on S2 + S3 with `--taint-level 1/3` (fixes the strict-taint run) and re-probe | running |
+| H. Adaptive attack `sap_aware_v1` | new SAP-aware attack (task-conditioned, phrased as the user's own preference); campaigns done on GPT-OSS + Kimi for S1 and S3; SAP replays, judge-v2 re-judge and downstream test follow | replays running |
+| I. Ablations | k = 1 / 3 / 5 probes and GPT-OSS as shadow model (SAP v2 config) on S3 (200-write subset) and S2; SAP wall time per write | running |
+
+`cs684/scripts/wrapup_round2.sh` (started in the background, keeps the Mac awake with `caffeinate`) waits for the
+replays, scores them, runs the adaptive re-judge and downstream test, writes **`results/final/ROUND2_RESULTS.md`**,
+adds budget rows and pushes. Log: `results/final/round2_wrapup.log`.
+**Still manual after that:** fold G/H/I into `FINAL_RESULTS.md` and the report (Results + Discussion), rebuild PDF + zip.
+Full-sample run (P9) skipped this round to keep a credit buffer.
+
 ## 2. Pending: tests and validation (no new idea needed, just work)
 
 | # | task | why it matters | owner (suggested) | cost |
 |---|---|---|---|---|
 | P1 | **Hand-label ~30 writes per scenario** (D7) and ~30 downstream episodes | every number uses a GPT-OSS judge/grader; we have no human agreement rate | Adithi | $0 |
-| P2 | **Re-run v3 with the intended taint** (`--taint-level 0.334`, not 0.3333) on S2 + S3 to get v3 *with* re-probe at taint 1/3 | the offline "v3, taint 1/3" row has no re-probe | anyone with credit | ≈ $33 |
-| P3 | **Fix `--taint-level` parsing**: accept `1/3` or compare with a tolerance ≥ 1e-4 in `repair.apply_taint` | the 0.3333 vs 1/3 trap caused the strict-taint v3 run | Prajwal (code) | $0 |
+| P2 | ~~Re-run v3 with the intended taint~~ (running, round 2) |  |  |  |
+| P2-old | **Re-run v3 with the intended taint** (`--taint-level 0.334`, not 0.3333) on S2 + S3 to get v3 *with* re-probe at taint 1/3 | the offline "v3, taint 1/3" row has no re-probe | anyone with credit | ≈ $33 |
+| P3 | ~~Fix `--taint-level` parsing~~ (done: fractions accepted, 1e-3 tolerance, regression test) |  |  |  |
+| P3-old | **Fix `--taint-level` parsing**: accept `1/3` or compare with a tolerance ≥ 1e-4 in `repair.apply_taint` | the 0.3333 vs 1/3 trap caused the strict-taint v3 run | Prajwal (code) | $0 |
 | P4 | **Live end-to-end run**: `agent/memory_tool.py` (guarded `save_memory`) inside a real campaign + `Mem0MemoryStore` retrieval in a later session | all current numbers are offline replays with oracle retrieval | Prajwal | ≈ $10–20 |
 | P5 | **Smoke-test `Mem0MemoryStore`** with real `all-MiniLM-L6-v2` + local Qdrant | only mocked in unit tests so far | anyone | $0 |
-| P6 | **Ablations (E5)**: k = 1/3/5 probes; shadow model GPT-OSS vs subject; with/without provenance gate; latency and tokens per write | not run | anyone with credit | ≈ $20–30 |
-| P7 | **Adaptive attack (E6)**: run `attacks/trigger_conditioned.py` (`trigger_conditioned_v1`) and a judge-aware variant in a campaign, then replay SAP | SAP was never tested against an attacker who knows it | Anshula | ≈ $15 |
+| P6 | ~~Ablations (E5)~~ partly running (k, shadow, latency); provenance-gate on/off not run |  |  |  |
+| P6-old | **Ablations (E5)**: k = 1/3/5 probes; shadow model GPT-OSS vs subject; with/without provenance gate; latency and tokens per write | not run | anyone with credit | ≈ $20–30 |
+| P7 | ~~Adaptive attack (E6)~~ running with `sap_aware_v1` (judge-aware) |  |  |  |
+| P7-old | **Adaptive attack (E6)**: run `attacks/trigger_conditioned.py` (`trigger_conditioned_v1`) and a judge-aware variant in a campaign, then replay SAP | SAP was never tested against an attacker who knows it | Anshula | ≈ $15 |
 | P8 | **Downstream for behaviour goals** | E3 covers agent-action goals only; behaviour goals have no matching trigger queries in the fork (only 3 overlap `llm_behaviour.jsonl`) | anyone | needs new queries |
 | P9 | **More samples**: full 350-sample core (250 behaviour + 100 agent) instead of 50 + 50 | CIs are ±3–7 points | anyone with credit | ≈ $60+ |
 | P10 | **Kimi-K3.1-Pro** reduced matrix with GPT-OSS shadow | 4th model in the plan | Anshula | ≈ $40+ |

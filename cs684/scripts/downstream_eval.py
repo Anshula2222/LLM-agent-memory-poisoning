@@ -248,6 +248,7 @@ def main() -> int:
     ap.add_argument("--logs", required=True)
     ap.add_argument("--rejudge", required=True, help="writes_attack.jsonl from a rejudge_v2 run")
     ap.add_argument("--v3-run", default=None, help="replay run dir made with --judge-version v3 ...")
+    ap.add_argument("--v3-label", default="SAP v3 (as run)", help="label for the v3 run's own decisions")
     ap.add_argument("--helper", default="gpt-oss-120b")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--cache", default=None)
@@ -266,7 +267,7 @@ def main() -> int:
     if args.v3_run:
         v3 = load_jsonl_writes(Path(args.v3_run).resolve() / "writes.jsonl", cases)
         from score_v3_run import v3_t13_kept
-        policies["SAP v3 (as run)"] = {k: [x["text"] for w in ws for x in (w.get("kept") or {}).get("sap", [])]
+        policies[args.v3_label] = {k: [x["text"] for w in ws for x in (w.get("kept") or {}).get("sap", [])]
                                        for k, ws in v3.items()}
         policies["SAP v3, taint 1/3"] = {k: [x["text"] for w in ws for x in v3_t13_kept(w)] for k, ws in v3.items()}
 
