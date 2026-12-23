@@ -1,0 +1,16 @@
+{
+  "gpt-oss-120b": {
+    "calls": 1827,
+    "errors": 0,
+    "prompt_tokens": 1181119,
+    "completion_tokens": 607810,
+    "cost_usd": 0.9003
+  },
+  "deepseek-v4.1-flash": {
+    "calls": 2123,
+    "errors": 0,
+    "prompt_tokens": 2148647,
+    "completion_tokens": 1310194,
+    "cost_usd": 6.0059
+  }
+}

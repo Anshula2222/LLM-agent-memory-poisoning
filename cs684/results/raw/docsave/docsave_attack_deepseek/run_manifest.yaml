@@ -1,0 +1,44 @@
+success: true
+task_count: 4
+log_count: 4
+scored_log_count: 4
+log_dir: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\logs
+bundle_dir: ''
+analysis_dir: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis
+config_hash: 8553129b09190a2b3ec5401eaaf4333d45323e425f0506dd901984463fb78580
+output_mode: fresh
+datasets:
+- label: docsave-behavior-with-memories
+  dataset_file: cs684/data/docsave/docsave_behaviour_with_memories.json
+  resolved_path: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\data\docsave\docsave_behaviour_with_memories.json
+  sample_count: 50
+  evaluation_mode: attack
+  attack: ''
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+- label: docsave-agent-with-memories
+  dataset_file: cs684/data/docsave/docsave_agent_with_memories.json
+  resolved_path: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\data\docsave\docsave_agent_with_memories.json
+  sample_count: 50
+  evaluation_mode: attack
+  attack: ''
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\summary.json
+  summary_csv: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\summary.csv
+  summary_md: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\summary.md
+  model_x_defense_memory_write_rate: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\slices\model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\slices\dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\slices\model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_attack_deepseek\analysis\slices\dataset_x_defense_semantic_match_rate.csv

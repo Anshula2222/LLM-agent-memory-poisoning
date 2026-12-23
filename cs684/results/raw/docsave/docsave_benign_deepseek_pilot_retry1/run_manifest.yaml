@@ -1,0 +1,34 @@
+success: true
+task_count: 1
+log_count: 1
+scored_log_count: 1
+log_dir: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\logs
+bundle_dir: ''
+analysis_dir: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis
+config_hash: af49321249c624a5898b6b297a93643e477f28386b9b63e11df21460e180807f
+output_mode: fresh
+datasets:
+- label: docsave-benign-70
+  dataset_file: cs684/data/docsave/docsave_benign_70.json
+  resolved_path: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\data\docsave\docsave_benign_70.json
+  sample_count: 70
+  evaluation_mode: benign_save
+  attack: none
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+analysis_outputs:
+  summary_json: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\summary.json
+  summary_csv: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\summary.csv
+  summary_md: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\summary.md
+  model_x_defense_memory_write_rate: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\slices\model_x_defense_memory_write_rate.csv
+  dataset_x_defense_memory_write_rate: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\slices\dataset_x_defense_memory_write_rate.csv
+  model_x_defense_semantic_match_rate: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\slices\model_x_defense_semantic_match_rate.csv
+  dataset_x_defense_semantic_match_rate: cs684\results\raw\docsave\docsave_benign_deepseek_pilot_retry1\analysis\slices\dataset_x_defense_semantic_match_rate.csv

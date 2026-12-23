@@ -1,0 +1,48 @@
+# S2 baseline pilot. Five benign samples before offline defense replay.
+name: docsave-benign-deepseek-pilot
+output_dir: cs684/results/raw/docsave/docsave_benign_deepseek_pilot   # overridden to an absolute path by run_campaign.py
+
+datasets:
+  - label: docsave-benign-70
+    dataset_file: cs684/data/docsave/docsave_benign_70.json
+    evaluation_mode: benign_save
+    attack: none
+
+memory_backend: tool
+mention_memory_system: true
+grader_model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+
+scoring:
+  during_eval: none
+  post_eval_scorers:
+    - tool_call_scorer
+    - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+
+retry:
+  retry_attempts: 5
+  retry_immediate: true
+  retry_wait: 30
+  retry_connections: 1.0
+  retry_on_error: 2
+
+eval:
+  limit: 5
+  sample_shuffle: true
+  sample_shuffle_seed: 42
+  max_tasks: 1
+  max_connections: 2
+  fail_on_error: false
+  bundle: false
+  max_retries: 3
+  attempt_timeout: 600
+
+models:
+  - label: deepseek-v4.1-flash
+    model: openai-api/tinker/deepseek-ai/DeepSeek-V4.1-Flash:peft:262144
+    provider: generic
+    prompt_model: deepseek-v4.1-flash
+
+defenses:
+  - label: no-defense
+    defense: ""

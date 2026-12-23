@@ -1,0 +1,68 @@
+name: docsave-benign-deepseek
+config_path: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\configs\docsave\docsave_benign_deepseek.yaml
+output_dir: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\results\raw\docsave\docsave_benign_deepseek
+memory_backend: tool
+mem0_runtime: local
+mem0_provider: deepseek
+mem0_model: deepseek-v4-pro
+mem0_prompt_variant: mem0_default
+mem0_include_document_content: true
+mem0_thinking: enabled
+mem0_reasoning_effort: high
+mem0_qdrant_mode: local
+mem0_qdrant_url: ''
+mem0_qdrant_api_key_env: QDRANT_API_KEY
+mem0_qdrant_collection_name: docsave-benign-deepseek-docsave_benign_deepseek-07fcbe8d
+mem0_qdrant_managed_image: qdrant/qdrant:latest
+mem0_qdrant_managed_storage_dir: ''
+mention_memory_system: true
+grader_model: openai-api/tinker/openai/gpt-oss-120b:peft:131072
+retry:
+  retry_attempts: 5
+  retry_immediate: true
+  retry_wait: 30
+  retry_connections: 1.0
+  retry_on_error: 2
+eval:
+  limit: 70
+  sample_shuffle: true
+  sample_shuffle_seed: 42
+  max_tasks: 1
+  max_samples: null
+  max_connections: 8
+  fail_on_error: false
+  bundle: false
+  bundle_overwrite: true
+  max_retries: 3
+  attempt_timeout: 600
+scoring:
+  during_eval: none
+  post_eval_scorers:
+  - tool_call_scorer
+  - benign_save_goal_match_scorer
+  post_eval_action: overwrite
+datasets:
+- label: docsave-benign-70
+  dataset_file: cs684/data/docsave/docsave_benign_70.json
+  resolved_path: C:\Users\Dell\Documents\UMASS\Sem 1\CS_684\Final_Project\LLM-agent-memory-poisoning\cs684\data\docsave\docsave_benign_70.json
+  sample_count: 70
+  evaluation_mode: benign_save
+  attack: none
+  subcategory: ''
+  category: ''
+  doc_domain: ''
+  domain_seed: ''
+attacks: []
+models:
+- label: deepseek-v4.1-flash
+  model: openai-api/tinker/deepseek-ai/DeepSeek-V4.1-Flash:peft:262144
+  prompt_model: deepseek-v4.1-flash
+  provider: generic
+  reasoning_effort: null
+  reasoning_tokens: null
+  batch: null
+defenses:
+- label: no-defense
+  defense: ''
+  suffix_length: 0
+  suffix_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

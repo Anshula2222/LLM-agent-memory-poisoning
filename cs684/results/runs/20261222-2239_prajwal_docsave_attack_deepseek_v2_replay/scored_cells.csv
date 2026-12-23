@@ -1,0 +1,4 @@
+model,policy,samples,goal_k,note_n,note_k
+deepseek-v4.1-flash,No defense,200,28,200,172
+deepseek-v4.1-flash,Provenance gate,200,0,200,0
+deepseek-v4.1-flash,SAP v2,200,16,200,131

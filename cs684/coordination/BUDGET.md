@@ -63,3 +63,9 @@ Estimates are from the plan; recalibrated in Task 2.
 | 2026-12-22 | nitish | 20261222-2324_prajwal_rejudge_v2_adaptive_s3_v2 | 1.30 |
 | 2026-12-22 | nitish | 20261222-2343_nitish_downstream_s3_adaptive | 6.95 |
 | 2026-12-22 | nitish | adaptive campaigns s1_adaptive + s3_adaptive | not tracked by our code (see dashboard) |
+| 2026-12-22 | Local Tinker account | DeepSeek S2 pilot CTh5MTLvjSnKMX3qLXnnDs (5 cases, GPT-OSS grading) | Pending dashboard |
+| 2026-12-22 | Local Tinker account | DeepSeek S2 baseline RWR3YnzrEP2HAcqQSHkyXX | Pending dashboard |
+| 2026-12-22 | Local Tinker account | 20261222-1723_prajwal_docsave_benign_deepseek_v2_replay plus final grading | 2.7237 estimated |
+| 2026-12-23 | Local Tinker account | DeepSeek S3 baseline, 200 cases | Pending dashboard |
+| 2026-12-23 | Local Tinker account | 20261222-2239_prajwal_docsave_attack_deepseek_v2_replay plus grading | 6.9731 estimated |
+| 2026-12-23 | Local Tinker account | 20261223-015520_deepseek_downstream S1 and S3 | 4.2974 estimated |
